@@ -1,0 +1,18 @@
+# IAM 角色 —— 一致性校验测试用的冻结参考
+iamRoles:
+  - id: duty_officer
+    name: 值班员
+    description: 布控指令受理、查验任务指派
+
+  - id: admin
+    name: 管理员
+    description: 系统管理与配置
+
+internalIdentities:
+  - id: system
+    description: 研判模型执行身份
+
+scopeNaming: 按 otp_ward 过滤
+dataScopeDefault: otp_ward
+
+domainProduct: BORDER

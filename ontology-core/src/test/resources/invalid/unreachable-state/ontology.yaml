@@ -1,0 +1,22 @@
+id: otp-border-inspection
+version: 1.0.0
+domain: port-border-inspection
+owner: BORDER
+
+properties:
+  - shared.yaml
+
+objectTypes:
+  - vessel.yaml
+  - person.yaml
+
+linkTypes:
+  - relations.yaml
+
+actionTypes:
+  - actions.yaml
+
+functions:
+  - functions.yaml
+
+roles: roles.yaml

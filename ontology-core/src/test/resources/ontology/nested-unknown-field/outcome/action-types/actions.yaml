@@ -1,0 +1,14 @@
+actions:
+  - id: submitInspectionResult
+    name: 提交查验结论
+    target: otp_inspection_task
+    riskLevel: R2
+    outcome:
+      field: request.result
+      outcomes:
+        - when: {equals: HIT}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            eventz:
+              - type: otp.task.completed

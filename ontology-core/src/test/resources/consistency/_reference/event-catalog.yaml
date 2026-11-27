@@ -1,0 +1,19 @@
+# EventHub 事件契约 —— 一致性校验测试用的冻结参考
+frozen:
+  - eventType: otp.workflow.changed
+    producer: BORDER
+    consumers: [运维监控]
+    payloadSchema: §23.3.3
+
+  - eventType: risk.model.alert.closed
+    producer: RISK
+    consumers: [BORDER]
+    payloadSchema: §21.3.2
+
+pendingAddition:
+  - eventType: otp.task.created
+    reason: 查验任务创建需独立事件以支撑工作台待办触发。
+    proposedProducer: BORDER
+    proposedConsumers: [BORDER轻量统计]
+
+domainProduct: BORDER

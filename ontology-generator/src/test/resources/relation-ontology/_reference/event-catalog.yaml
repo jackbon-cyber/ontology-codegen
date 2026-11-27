@@ -1,0 +1,9 @@
+frozen:
+  - eventType: otp.task.completed
+    producer: BORDER
+    consumers: [RISK处置反馈]
+    payloadSchema: §21.3.2
+
+pendingAddition: []
+
+domainProduct: BORDER

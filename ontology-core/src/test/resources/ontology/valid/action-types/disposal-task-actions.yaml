@@ -1,0 +1,142 @@
+actions:
+  - id: createDisposalTask
+    name: 创建处置任务
+    target: otp_disposal_task
+    riskLevel: R2
+    summary: 核查结论为命中时生成处置任务。
+    request:
+      properties:
+        - {name: order_code, type: string, required: true, description: 布控指令编号}
+        - {name: conclusion, type: string, required: false, description: 结论说明}
+    authorization:
+      allow: [commander, system]
+      deny: []
+      requireApproval: false
+    effects:
+      update: null
+      create:
+        - object: otp_disposal_task
+          set:
+            task_code: {const: DISP-GENERATED}
+            task_type: {const: DISPOSAL}
+            status: {const: PENDING}
+            order_code: {from: request.order_code}
+            conclusion: {from: request.conclusion}
+          links:
+            - {link: DERIVED_FROM_ORDER, target: {from: request.order_code}}
+      links: []
+    outcome:
+      field: request.order_code
+      outcomes:
+        - when: {exists: true}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: disposal.task.created
+                payload: {taskId: {from: target.task_code}}
+    audit:
+      logFields: [order_code]
+
+  - id: startDisposalTask
+    name: 开始处置
+    target: otp_disposal_task
+    targetKey: task_code
+    riskLevel: R1
+    summary: 处置任务进入处置中状态。
+    request:
+      properties:
+        - {name: task_code, type: string, required: true}
+        - {name: assignee_id, type: string, required: false}
+    authorization:
+      allow: [commander]
+      deny: []
+      requireApproval: false
+    effects:
+      update:
+        object: otp_disposal_task
+        set:
+          status: {const: IN_PROGRESS}
+          assignee_id: {from: request.assignee_id}
+      create: []
+      links: []
+    outcome:
+      field: request.task_code
+      outcomes:
+        - when: {exists: true}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: otp.task.changed
+                payload: {taskId: {from: target.task_code}, status: {const: IN_PROGRESS}}
+    audit:
+      logFields: [task_code]
+
+  - id: completeDisposalTask
+    name: 完成处置
+    target: otp_disposal_task
+    targetKey: task_code
+    riskLevel: R2
+    summary: 处置完成并提交复核。
+    request:
+      properties:
+        - {name: task_code, type: string, required: true}
+        - {name: feedback, type: string, required: true, description: 处置完成反馈}
+    authorization:
+      allow: [commander]
+      deny: []
+      requireApproval: false
+    effects:
+      update:
+        object: otp_disposal_task
+        set:
+          status: {const: REVIEW_PENDING}
+          feedback: {from: request.feedback}
+      create: []
+      links: []
+    outcome:
+      field: request.feedback
+      outcomes:
+        - when: {exists: true}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: otp.task.changed
+                payload: {taskId: {from: target.task_code}, status: {const: REVIEW_PENDING}}
+    audit:
+      logFields: [task_code, feedback]
+
+  - id: closeDisposalTask
+    name: 关闭处置任务
+    target: otp_disposal_task
+    targetKey: task_code
+    riskLevel: R2
+    summary: 复核通过后关闭处置任务。
+    request:
+      properties:
+        - {name: task_code, type: string, required: true}
+    authorization:
+      allow: [commander]
+      deny: []
+      requireApproval: false
+    effects:
+      update:
+        object: otp_disposal_task
+        set:
+          status: {const: DONE}
+      create: []
+      links: []
+    outcome:
+      field: request.task_code
+      outcomes:
+        - when: {exists: true}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: otp.task.changed
+                payload: {taskId: {from: target.task_code}, status: {const: DONE}}
+    audit:
+      logFields: [task_code]

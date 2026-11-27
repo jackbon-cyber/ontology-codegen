@@ -1,0 +1,12 @@
+id: otp_vessel
+name: vessel
+domain: port-border-inspection
+identityKeys: [vessel_id]
+properties:
+  - {name: vessel_id, type: string, required: true}
+  - {name: status, type: string, required: false, enum: [ACTIVE, CLOSED]}
+lifecycle:
+  stateField: status
+  initial: ACTIVE
+  transitions:
+    - {from: ACTIVE, to: CLOSED, action: noSuchAction}

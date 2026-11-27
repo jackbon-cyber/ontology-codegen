@@ -1,0 +1,84 @@
+tenant: default
+
+# 种子数据 —— 覆盖 Batch 3 的验收场景（设计文档 §7「种子数据」一行）：
+#   2 布控 / 2 船 / 3 查验任务（1 待办 / 1 办理中 / 1 已结误报）/ 1 处置任务
+#
+# 三条查验任务<b>各处于一个不同的状态</b>，覆盖设计的三个状态：
+#   TASK-2026-001  PENDING      —— 待办（可指派）
+#   TASK-2026-002  IN_PROGRESS  —— 办理中（可提交结论）
+#   TASK-2026-003  DONE         —— 已结（结论为 MISS，误报）
+# 只放一条 PENDING 的话，「待办 → 办理中 → 已结」这条链在演示里走不完。
+objects:
+  otp_ward:
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FAV, ward_code: W001, name: 港区码头辖区,
+       supervisor_id: P002, source_system: MDM, source_record_id: W001,
+       valid_from: "2026-01-01T00:00:00"}
+  otp_terminal:
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FAW, terminal_code: T01, name: 港区集装箱码头一号泊位,
+       berth_count: 1, source_system: MDM, source_record_id: T01,
+       valid_from: "2026-01-01T00:00:00"}
+  otp_person:
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FAX, person_id: P001, name: 演示用户甲,
+       person_type: INSPECTOR, phone: "13900000001",
+       source_system: IAM, source_record_id: P001, valid_from: "2026-01-01T00:00:00"}
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FAY, person_id: P002, name: 演示用户乙,
+       person_type: COMMANDER, phone: "13900000002",
+       source_system: IAM, source_record_id: P002, valid_from: "2026-01-01T00:00:00"}
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FC0, person_id: P003, name: 演示用户丙,
+       person_type: COMMANDER, phone: "13900000003",
+       source_system: IAM, source_record_id: P003, valid_from: "2026-01-01T00:00:00"}
+  otp_vessel:
+    # at_berth 标注的是「停泊于」这条边 —— 外键落在 otp_vessel.at_berth_id 上。
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FB0, vessel_id: "413567890", vessel_name: OCEAN MERCHANT,
+       vessel_type: CONTAINER, flag: PA, gross_tonnage: 200000, is_dangerous: false,
+       at_berth: T01,
+       source_system: MDM, source_record_id: V413567890, valid_from: "2026-01-01T00:00:00"}
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FB4, vessel_id: "412345678", vessel_name: SEA PIONEER,
+       vessel_type: CONTAINER, flag: PA, gross_tonnage: 94000, is_dangerous: false,
+       at_berth: T01,
+       source_system: MDM, source_record_id: V412345678, valid_from: "2026-01-01T00:00:00"}
+  otp_control_order:
+    # 关系标注按<b>业务身份键</b>写（不是 ULID）：生成器在目标对象类型的记录里
+    # 按 identityKeys 匹配到那条记录，再把它的物理主键写进外键列。
+    #
+    # MATCHES_VESSEL 与 HAS_ORDER 是同一条边的两个方向 —— 生成器给两个方向
+    # 各建了一个外键列（otp_control_order.matches_vessel_id 与
+    # otp_vessel.has_order_id）。<b>同一条事实只标一个方向</b>：
+    # 标两个方向既让「插入顺序」无法同时满足两侧外键，
+    # 也等于把同一件事在库里存了两遍。
+    #
+    # generates_task 标注「布控指令关联的查验任务」—— 外键落在
+    # otp_control_order.generates_task_id 上（one_to_many 的外键在 source 表，
+    # 见生成器 RelationPlan 的裁决）。反向的 DERIVED_FROM_ORDER 是配对的
+    # many_to_one，<b>不持外键</b>：它是同一份 JPA 双向映射的另一端，
+    # 沿它遍历靠的是 source 侧的 @OneToMany 反向集合。
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FB1, order_code: ORD-2026-001, vessel_id: "413567890",
+       control_type: FUZAN, status: ACTIVE, effective_from: "2026-01-01T00:00:00",
+       rule_ref: RULE-001, belongs_to_ward: W001, matches_vessel: "413567890",
+       generates_task: TASK-2026-001,
+       source_system: RISK, source_record_id: ORD-2026-001,
+       valid_from: "2026-01-01T00:00:00"}
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FB5, order_code: ORD-2026-002, vessel_id: "412345678",
+       control_type: XINGYE, status: ACTIVE, effective_from: "2026-01-02T00:00:00",
+       rule_ref: RULE-002, belongs_to_ward: W001, matches_vessel: "412345678",
+       generates_task: TASK-2026-002,
+       source_system: RISK, source_record_id: ORD-2026-002,
+       valid_from: "2026-01-01T00:00:00"}
+  otp_inspection_task:
+    # assigned_to 标注「指派给」—— 外键落在 otp_inspection_task.assigned_to_id 上。
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FB2, task_code: TASK-2026-001, task_type: INSPECTION,
+       status: PENDING, source_order_code: ORD-2026-001,
+       source_system: BORDER, source_record_id: TASK-2026-001, valid_from: "2026-01-01T00:00:00"}
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FB6, task_code: TASK-2026-002, task_type: INSPECTION,
+       status: IN_PROGRESS, assignee_id: P001, assigned_to: P001, source_order_code: ORD-2026-002,
+       source_system: BORDER, source_record_id: TASK-2026-002, valid_from: "2026-01-01T00:00:00"}
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FB7, task_code: TASK-2026-003, task_type: INSPECTION,
+       status: DONE, assignee_id: P002, assigned_to: P002, source_order_code: ORD-2026-002,
+       verification_result: MISS, verified_by: P002, verified_at: "2026-01-03T10:00:00",
+       conclusion: 货品与申报一致，误报,
+       source_system: BORDER, source_record_id: TASK-2026-003, valid_from: "2026-01-01T00:00:00"}
+  otp_disposal_task:
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FB8, task_code: DISP-2026-001, task_type: DISPOSAL,
+       status: PENDING, source_order_code: ORD-2026-001,
+       conclusion: 货物清单与申报不符,
+       source_system: BORDER, source_record_id: DISP-2026-001, valid_from: "2026-01-01T00:00:00"}

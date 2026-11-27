@@ -1,0 +1,17 @@
+id: otp_vessel
+name: vessel
+domain: port-border-inspection
+identityKeys: [vessel_id]
+# 声明 inspector 可以直写 otp_vessel，
+# 但 roles.yaml 里的 inspector 并没有 write:otp_vessel 权限 —— 两份声明分家。
+permissions:
+  read: [admin, inspector]
+  write: [inspector]
+properties:
+  - {name: vessel_id, type: string, required: true}
+  - {name: status, type: string, required: false, enum: [ACTIVE, CLOSED]}
+lifecycle:
+  stateField: status
+  initial: ACTIVE
+  transitions:
+    - {from: ACTIVE, to: CLOSED, action: openTask}

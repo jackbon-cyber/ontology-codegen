@@ -1,0 +1,12 @@
+tenant: default
+
+objects:
+  otp_vessel:
+    - id: 01ARZ3NDEKTSV4RRFFQ69G5FB0
+      vessel_id: "413567890"
+    - id: 01ARZ3NDEKTSV4RRFFQ69G5FB1
+      vessel_id: "412345678"
+  otp_control_order:
+    - id: 01ARZ3NDEKTSV4RRFFQ69G5FB2
+      order_code: ORDER-001
+      vessel_id: "413567890"

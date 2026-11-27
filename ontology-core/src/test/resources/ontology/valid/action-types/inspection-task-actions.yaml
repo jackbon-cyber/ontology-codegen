@@ -1,0 +1,146 @@
+actions:
+  - id: createInspectionTask
+    name: 创建查验任务
+    target: otp_inspection_task
+    riskLevel: R2
+    summary: 由研判命中布控规则后生成查验任务。
+    request:
+      properties:
+        - {name: order_code, type: string, required: true, description: 布控指令编号}
+        - {name: task_type, type: string, required: false, default: INSPECTION}
+    authorization:
+      allow: [duty_officer, system]
+      deny: []
+      requireApproval: false
+    effects:
+      update: null
+      create:
+        - object: otp_inspection_task
+          set:
+            task_code: {const: TASK-GENERATED}
+            task_type: {from: request.task_type}
+            status: {const: PENDING}
+            order_code: {from: request.order_code}
+          links:
+            - {link: DERIVED_FROM_ORDER, target: {from: request.order_code}}
+      links: []
+    outcome:
+      field: request.order_code
+      outcomes:
+        - when: {equals: BC001}
+          then:
+            pendingActions:
+              - action: assignInspectionTask
+                params: {taskCode: {from: target.task_code}}
+            requiredApproval: []
+            events:
+              - type: otp.task.created
+                payload: {taskId: {from: target.task_code}}
+    audit:
+      logFields: [order_code]
+
+  - id: assignInspectionTask
+    name: 指派查验任务
+    target: otp_inspection_task
+    targetKey: task_code
+    riskLevel: R1
+    summary: 将查验任务指派给具体警力。
+    request:
+      properties:
+        - {name: task_code, type: string, required: true, description: 查验任务编号}
+        - {name: assignee_id, type: string, required: true, description: 指派人员编号}
+    validation:
+      rules:
+        - expr: "target.status == 'PENDING'"
+          message: 任务不在可指派状态
+    authorization:
+      allow: [duty_officer, commander, inspector]
+      deny: []
+      requireApproval: false
+    effects:
+      update:
+        object: otp_inspection_task
+        set:
+          status: {const: IN_PROGRESS}
+          assignee_id: {from: request.assignee_id}
+          operator: {from: context.userId}
+          order_code: {from: target.order_code}
+          sla:
+            from: fn.computeTaskSla
+            params:
+              task: {from: target.task_code}
+      create: []
+      links: []
+    outcome:
+      field: request.assignee_id
+      outcomes:
+        - when: {exists: true}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: otp.task.assigned
+                payload: {taskId: {from: target.task_code}, assignee: {from: request.assignee_id}}
+    audit:
+      logFields: [task_code, assignee_id]
+
+  - id: submitInspectionResult
+    name: 提交查验结论
+    target: otp_inspection_task
+    targetKey: task_code
+    riskLevel: R2
+    summary: 提交人工核查结论；命中时生成处置待办并请求解除布控审批。
+    request:
+      properties:
+        - {name: task_code, type: string, required: true, description: 查验任务编号}
+        - {name: result, type: string, required: true, enum: [HIT, MISS], description: 核查结论}
+        - {name: evidence_refs, type: string, required: false, collection: list}
+        - {name: conclusion, type: string, required: true, description: 结论说明}
+    validation:
+      rules:
+        - expr: "target.status == 'PENDING' || target.status == 'IN_PROGRESS'"
+          message: 任务不在可提交状态
+    authorization:
+      allow: [inspector]
+      deny: []
+      requireApproval: false
+    effects:
+      update:
+        object: otp_inspection_task
+        set:
+          status: {const: DONE}
+          verification_result: {from: request.result}
+          verified_by: {from: context.userId}
+          conclusion: {from: request.conclusion}
+          evidence_refs: {from: request.evidence_refs}
+      create: []
+      links: []
+    outcome:
+      field: request.result
+      outcomes:
+        - when: {equals: HIT}
+          then:
+            pendingActions:
+              - action: createDisposalTask
+                params:
+                  orderCode: {from: target.order_code}
+                  conclusion: {from: request.conclusion}
+            requiredApproval:
+              - action: closeControlOrder
+                params:
+                  orderCode: {from: target.order_code}
+                  reason: {from: request.conclusion}
+            events:
+              - type: otp.task.completed
+                payload: {taskId: {from: target.task_code}, result: {from: request.result}}
+              - type: disposal.task.created
+                payload: {taskId: {from: target.task_code}}
+        - when: {equals: MISS}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: otp.task.completed
+                payload: {taskId: {from: target.task_code}, result: {from: request.result}}
+    audit:
+      logFields: [task_code, result, evidence_refs]

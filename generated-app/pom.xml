@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.example.border</groupId>
+    <artifactId>ontology-codegen-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>generated-app</artifactId>
+  <name>generated-app</name>
+  <description>本体投影出的边检闭环应用（生成物落地）</description>
+
+  <dependencies>
+    <!--
+      契约层（ontology-core）：生成的 Action 执行层直接使用契约层的类型 ——
+      ActionRequest / ActionContext / ActionResult / ValueResolver / RuleEvaluator
+      以及各异常类（带 errorCode）。契约层是稳定的对外 API，随应用一起发布。
+
+      本体的模型类型（ObjectTypeDef / ActionTypeDef / ValueExpr 等）也被生成物引用，
+      它们同样来自契约层。
+    -->
+    <dependency>
+      <groupId>com.example.border</groupId>
+      <artifactId>ontology-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
+    <!--
+      本体工作台的生成能力。
+
+      ontology-generator 的 packaging 是 maven-plugin，但它的产物<b>就是普通 jar</b>，
+      且只有 OntologyGenerateMojo 一个类 import 了 Maven API ——
+      其余 30+ 个生成器类全是纯 Java。因此可以直接把它当普通依赖引用，
+      在运行时直接调 Generator.generate(ctx)，不必绕道 Maven。
+
+      这样「界面里生成」与「命令行里构建」走的是同一套生成器，
+      产出的代码是同一份 —— 这正是这个能力能成立的前提。
+    -->
+    <dependency>
+      <groupId>com.example.border</groupId>
+      <artifactId>ontology-generator</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!--
+      生成物的编译期依赖（Task 9）：
+
+      Lombok（provided）—— 生成的 DTO / 实体用了 @Data。Lombok 不需要打进运行期 jar，
+      它只在编译期改写字节码。
+
+      MapStruct（compile）—— 生成的 @Mapper 接口需要它的实现类。
+      缺了它编译期即失败：Controller 注入的 Mapper 没有 bean。
+
+      明确不引入 lombok-mapstruct-binding —— 生成的 DTO 显式写出了 getter/setter
+      （刻意为之：Lombok 缺席时 DTO 仍是可映射的 JavaBean，MapStruct 不会因「无访问器」
+      而编译失败）。若将来改成只留 @Data，则必须补 lombok-mapstruct-binding:0.2.0。
+    -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!--
+        前端构建：把值班台界面打进 jar 的静态资源目录。
+
+        为什么前端要进 Maven 生命周期：
+        界面与后端是<b>一个交付物</b>，不是两个。产物是「一个能起来的 jar」，
+        java -jar 之后根路径就是界面。若前端构建留在外面手工跑，
+        就会出现「jar 是三个月前的、界面是今天的」这种交付错位 ——
+        而这种错位在演示现场才暴露，代价最高。
+
+        构建顺序：npm install → npm run build，
+        产物落在 src/main/resources/static（由 vite.config.ts 指定），
+        随后随 resources 阶段进 jar。
+
+        用 exec-maven-plugin 调本机已装的 Node，而非 frontend-maven-plugin：
+        后者默认下载一份自带的 Node —— 离线环境会卡在下载上，
+        而构建依赖网络这件事本身就该避免。
+
+        逃生开关 -DskipFrontendBuild：离线机器上没有 Node 时，
+        整个 reactor 会断在 npm 上 —— 那就<b>连后端都构建不了</b>。
+        加这个开关可以只构建后端。但要清楚：跳过之后 jar 里就没有界面，
+        而 PackagedJarStartupIT 的界面用例会失败 —— 那是如实反映，不是误报。
+      -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.1.0</version>
+        <executions>
+          <execution>
+            <id>npm-install</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipFrontendBuild}</skip>
+              <workingDirectory>${project.basedir}/../frontend</workingDirectory>
+              <executable>${npm.executable}</executable>
+              <arguments>
+                <argument>install</argument>
+                <argument>--no-audit</argument>
+                <argument>--no-fund</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>npm-build</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipFrontendBuild}</skip>
+              <workingDirectory>${project.basedir}/../frontend</workingDirectory>
+              <executable>${npm.executable}</executable>
+              <arguments>
+                <argument>run</argument>
+                <argument>build</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!--
+        代码生成：本体投影出的源码在本模块参与编译。
+
+        输出目录刻意分两处：
+        - generated-sources —— 生成的 Java 源码（Mojo 会把它加入编译源根）
+        - classes        —— 资源（迁移脚本 / 种子 / OpenAPI），天然在 classpath 上
+        不这样分，Flyway 启动时找不到 classpath:db/migration 下的迁移脚本，
+        数据库根本不会被初始化。
+      -->
+      <plugin>
+        <groupId>com.example.border</groupId>
+        <artifactId>ontology-generator</artifactId>
+        <version>${project.version}</version>
+        <executions>
+          <execution>
+            <id>generate-from-ontology</id>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>generate</goal>
+            </goals>
+            <configuration>
+              <ontologyDir>${project.basedir}/../ontology</ontologyDir>
+              <outputDir>${project.build.directory}/generated-sources</outputDir>
+              <resourceOutputDir>${project.build.outputDirectory}</resourceOutputDir>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!--
+        注解处理器：Lombok 与 MapStruct 的实现类生成器。
+        缺了它，生成的 @Mapper 接口没有实现类 —— 编译期即失败。
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>${lombok.version}</version>
+            </path>
+            <path>
+              <groupId>org.mapstruct</groupId>
+              <artifactId>mapstruct-processor</artifactId>
+              <version>${mapstruct.version}</version>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+      </plugin>
+
+      <!--
+        集成测试（failsafe）—— 跑 *IT.java。
+
+        单独用 failsafe 而不是 surefire 的原因：PackagedJarStartupIT 需要
+        「先打包、再启动 jar」的顺序 —— surefire 跑在 test 阶段，那时 jar 还不存在。
+        failsafe 跑在 integration-test 阶段，jar 已由 package 产出。
+
+        verify 阶段绑定 verify 目标，让 `mvn verify` 成为完整的验收命令。
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>integration-tests</id>
+            <goals>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!--
+        可执行 jar —— 缺了它，mvn package 产出的 jar 没有主清单，
+        `java -jar` 直接报「中没有主清单属性」，
+        而 OpenSpec §5.4 要求「生成物可编译可启动」。
+
+        repackage 目标在 package 阶段把 fat jar 装到主构件上；
+        原始 jar 保留为 .jar.original。
+      -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>com.example.border.app.GeneratedAppApplication</mainClass>
+        </configuration>
+        <executions>
+          <execution>
+            <id>repackage</id>
+            <goals>
+              <goal>repackage</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

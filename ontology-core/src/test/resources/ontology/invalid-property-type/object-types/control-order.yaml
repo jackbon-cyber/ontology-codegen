@@ -1,0 +1,6 @@
+id: otp_control_order
+name: 布控指令
+domain: 港口边检
+identityKeys: [order_code]
+properties:
+  - {name: order_code, type: text, required: true}

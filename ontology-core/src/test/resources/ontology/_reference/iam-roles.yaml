@@ -1,0 +1,33 @@
+# IAM 角色 —— 机器可读冻结参考
+#
+# source: docs/平台架构设计方案.md#10.3
+# extracted: 2026-11-04
+# note: §10.3「权限策略」行给出四个角色码与数据范围规则。
+#       角色码为 snake_case，与源文档 JWT claims 的 roles 数组取值一致（见 §13.x 示例）。
+#       内部系统身份（system）不占 IAM 角色码 —— 它是本体内部标识，不是 IAM 主体。
+
+iamRoles:
+  - id: duty_officer
+    name: 值班员
+    description: 布控指令受理、查验任务指派、预警签收
+
+  - id: inspector
+    name: 核查员
+    description: 查验任务执行、核查结论提交、证据上报
+
+  - id: commander
+    name: 指挥员
+    description: 布控指令审批与关闭、辖区资源调配、处置任务复核
+
+  - id: admin
+    name: 管理员
+    description: 系统管理与配置；注意：不可逆动作的人工审批权归具体责任人（commander），不统一授予 admin
+
+# 数据范围默认规则（源文档 §10.3）
+scopeNaming: 按 otp_ward 过滤
+dataScopeDefault: otp_ward
+
+# 本体内部的系统身份 —— internal: true，不映射 IAM
+internalIdentities:
+  - id: system
+    description: 研判模型执行身份；内部身份不占用 IAM 角色码

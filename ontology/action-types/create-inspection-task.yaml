@@ -1,0 +1,38 @@
+id: createInspectionTask
+name: 创建查验任务
+target: otp_inspection_task
+riskLevel: R2
+summary: >
+  由研判模型或值班员创建查验任务，并挂接到来源布控指令。
+request:
+  properties:
+    - {name: task_code, type: string, required: true, description: 任务编号}
+    - {name: task_type, type: string, required: false, default: INSPECTION,
+       enum: [INSPECTION, VERIFICATION, DISPOSAL, ALERT_HANDLE], description: 任务类型}
+    - {name: order_code, type: string, required: false,
+       description: 来源布控指令编号}
+authorization:
+  allow: [duty_officer, system]
+  deny: []
+  requireApproval: false
+effects:
+  create:
+    - object: otp_inspection_task
+      set:
+        task_code: {from: request.task_code}
+        task_type: {from: request.task_type}
+        status: {const: PENDING}
+        source_order_code: {from: request.order_code}
+  links: []
+outcome:
+  field: request.task_code
+  outcomes:
+    - when: {exists: true}
+      then:
+        pendingActions: []
+        requiredApproval: []
+        events:
+          - {type: otp.task.created,
+             payload: {taskId: {from: request.task_code}, taskType: {from: request.task_type}}}
+audit:
+  logFields: [task_code, task_type, order_code]

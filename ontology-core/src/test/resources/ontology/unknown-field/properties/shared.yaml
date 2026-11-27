@@ -1,0 +1,2 @@
+shared:
+  - {name: tenant_id, type: string, required: true, description: 租户标识}

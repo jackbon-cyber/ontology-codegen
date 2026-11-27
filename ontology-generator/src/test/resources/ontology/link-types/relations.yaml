@@ -1,0 +1,18 @@
+links:
+  - id: BELONGS_TO_WARD
+    name: 属于辖区
+    source: otp_control_order
+    target: otp_ward
+    cardinality: many_to_one
+    permissions: {read: [inspector], write: [inspector]}
+  - id: GENERATES_TASK
+    name: 生成任务
+    source: otp_control_order
+    target: otp_inspection_task
+    cardinality: one_to_many
+  - id: TASK_EVIDENCE_LINK
+    name: 任务证据关联
+    source: otp_inspection_task
+    target: otp_vessel
+    cardinality: many_to_many
+    joinTable: task_evidence_link

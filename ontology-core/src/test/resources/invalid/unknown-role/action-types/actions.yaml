@@ -1,0 +1,16 @@
+actions:
+  - id: approveThing
+    name: approve thing
+    target: otp_vessel
+    riskLevel: R2
+    authorization:
+      allow: [supervisor]
+      deny: []
+  - id: openTask
+    name: open task
+    target: otp_vessel
+    targetKey: vessel_id
+    riskLevel: R1
+    authorization:
+      allow: [admin]
+      deny: []

@@ -1,0 +1,21 @@
+id: otp_disposal_task
+name: 处置任务
+domain: 港口边检
+identityKeys: [task_code]
+extension: true
+extensionRef: docs/mdm-extension-request.md
+properties:
+  - {name: task_code, type: string, required: true}
+  - {name: task_type, type: string, required: true, default: DISPOSAL, enum: [DISPOSAL, ALERT_HANDLE]}
+  - {name: status, type: string, required: true, default: PENDING, enum: [PENDING, IN_PROGRESS, REVIEW_PENDING, DONE]}
+  - {name: order_code, type: string, required: false}
+  - {name: assignee_id, type: string, required: false}
+  - {name: conclusion, type: string, required: false}
+  - {name: feedback, type: string, required: false}
+lifecycle:
+  stateField: status
+  initial: PENDING
+  transitions:
+    - {from: PENDING, to: IN_PROGRESS, action: startDisposalTask}
+    - {from: IN_PROGRESS, to: REVIEW_PENDING, action: completeDisposalTask}
+    - {from: REVIEW_PENDING, to: DONE, action: closeDisposalTask}

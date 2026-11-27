@@ -1,0 +1,5 @@
+roles:
+  - id: admin
+    name: administrator
+    iamRole: admin
+    permissions: ["*"]

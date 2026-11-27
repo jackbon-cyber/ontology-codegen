@@ -1,0 +1,23 @@
+# MDM 对象类型表 —— 校验器测试用的最小冻结参考
+objectTypes:
+  - id: otp_vessel
+    name: 船舶
+    domain: 港口边检
+    identityKeys: [vessel_id]
+    relationWhitelist:
+      - {link: OWNS_VESSEL, target: otp_person}
+
+  - id: otp_person
+    name: 人员
+    domain: 港口边检
+    identityKeys: [person_id]
+    relationWhitelist:
+      - {link: COVERS_ORDER, target: otp_control_order}
+
+  - id: otp_control_order
+    name: 布控指令
+    domain: 港口边检
+    identityKeys: [order_code]
+    relationWhitelist: []
+
+domainProduct: BORDER

@@ -1,0 +1,11 @@
+iamRoles:
+  - id: duty_officer
+    name: 值班员
+    description: 布控指令受理
+
+scopeNaming: 按 otp_ward 过滤
+dataScopeDefault: otp_ward
+
+internalIdentities:
+  - id: system
+    description: 研判模型执行身份

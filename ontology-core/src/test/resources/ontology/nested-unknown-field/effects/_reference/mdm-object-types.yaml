@@ -1,0 +1,130 @@
+# MDM 对象类型表 —— 机器可读冻结参考
+#
+# source: docs/平台架构设计方案.md#9.2
+# extracted: 2026-11-04
+# note: 本文件是 §9.2 表格的人工提取。CI 需比对源文档表格行数与本文件记录数。
+#       identityKeys 用 YAML 数组表达源文档的「order_code + vessel_id」这类复合写法。
+
+objectTypes:
+  - id: otp_control_order
+    name: 布控指令
+    domain: 港口边检
+    identityKeys: [order_code, vessel_id]
+    relationWhitelist:
+      - {link: BELONGS_TO_WARD, target: otp_ward}
+      - {link: MATCHES_VESSEL, target: otp_vessel}
+      - {link: GENERATES_TASK, target: otp_inspection_task}
+
+  - id: otp_vessel
+    name: 船舶
+    domain: 港口边检
+    identityKeys: [vessel_id]
+    relationWhitelist:
+      - {link: HAS_ORDER, target: otp_control_order}
+      - {link: AT_BERTH, target: otp_terminal}
+      - {link: OWNED_BY, target: otp_person}
+      - {link: HAS_CREW, target: otp_person}
+
+  - id: otp_ward
+    name: 辖区
+    domain: 港口边检
+    identityKeys: [ward_code]
+    relationWhitelist:
+      - {link: COVERS, target: otp_terminal}
+      - {link: RESPONDS_TO, target: otp_event}
+
+  - id: otp_inspection_task
+    name: 查验任务
+    domain: 港口边检
+    identityKeys: [task_code]
+    relationWhitelist:
+      - {link: DERIVED_FROM_ORDER, target: otp_control_order}
+      - {link: ASSIGNED_TO, target: otp_person}
+      - {link: HAS_EVIDENCE, target: otp_event}
+
+  - id: otp_person
+    name: 人员
+    domain: 港口边检
+    identityKeys: [person_id]
+    relationWhitelist:
+      - {link: TRAVELS_ON, target: otp_vessel}
+      - {link: IN_AREA, target: otp_ward}
+
+  - id: otp_terminal
+    name: 码头/泊位
+    domain: 港口边检
+    identityKeys: [terminal_code]
+    relationWhitelist:
+      - {link: AT_BERTH, target: otp_vessel}
+      - {link: COVERS, target: otp_ward}
+
+  - id: otp_vehicle
+    name: 车辆
+    domain: 港口边检
+    identityKeys: [plate_no]
+    relationWhitelist:
+      - {link: PASSES_CHECKPOINT, target: otp_checkpoint}
+      - {link: OWNED_BY, target: otp_person}
+
+  - id: otp_checkpoint
+    name: 卡口
+    domain: 港口边检
+    identityKeys: [checkpoint_code]
+    relationWhitelist:
+      - {link: COVERS, target: otp_area}
+      - {link: HAS_DEVICE, target: otp_event}
+
+  - id: otp_gangway
+    name: 梯口
+    domain: 港口边检
+    identityKeys: [gangway_code]
+    relationWhitelist:
+      - {link: AT_BERTH, target: otp_terminal}
+      - {link: HAS_DEVICE, target: otp_event}
+
+  - id: otp_area
+    name: 限定区域
+    domain: 港口边检
+    identityKeys: [area_code]
+    relationWhitelist:
+      - {link: COVERS, target: otp_terminal}
+      - {link: HAS_REPORT, target: otp_event}
+
+  - id: otp_anchorage
+    name: 锚地
+    domain: 港口边检
+    identityKeys: [anchorage_code]
+    relationWhitelist:
+      - {link: HAS_VESSEL, target: otp_vessel}
+
+  - id: otp_sea
+    name: 海域
+    domain: 港口边检
+    identityKeys: [sea_code]
+    relationWhitelist:
+      - {link: COVERS, target: otp_anchorage}
+      - {link: HAS_RULE, target: otp_event}
+
+  - id: otp_event
+    name: 事件（派生）
+    domain: 港口边检
+    identityKeys: [event_code]
+    relationWhitelist:
+      - {link: INVOLVES, target: otp_control_order}
+      - {link: DERIVED_FROM, target: otp_event}
+
+  # --- 以下为已批准的 MDM 扩展 ---
+  # 变更单: docs/mdm-extension-request.md
+  # 需回写: 源文档 §9.2 对象类型表（13 类 → 14 类）
+  - id: otp_disposal_task
+    name: 处置任务
+    domain: 港口边检
+    identityKeys: [task_code]
+    extension: true
+    extensionRef: docs/mdm-extension-request.md
+    relationWhitelist:
+      - {link: DERIVED_FROM_ORDER, target: otp_control_order}
+      - {link: ASSIGNED_TO, target: otp_person}
+
+# 本域产品标识 —— 跨域事件校验用（产出事件的 producer 必须等于此值）
+domainProduct: BORDER

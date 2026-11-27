@@ -1,0 +1,8 @@
+functions:
+  - id: typoFn
+    name: 类名拼错的 Function
+    kind: computed
+    inputs: []
+    implementation:
+      language: java
+      ref: com.example.border.ontology.fn.ComputeTaskSlaFuction

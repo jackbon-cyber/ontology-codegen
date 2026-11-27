@@ -1,0 +1,13 @@
+links:
+  - id: AT_BERTH
+    name: 停靠泊位
+    source: otp_vessel
+    target: otp_terminal
+    cardinality: many_to_one
+    permissions: {read: [inspector], write: [inspector]}
+  - id: TASK_EVIDENCE_LINK
+    name: 任务证据关联
+    source: otp_inspection_task
+    target: otp_vessel
+    cardinality: many_to_many
+    joinTable: task_evidence_link

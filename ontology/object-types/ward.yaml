@@ -1,0 +1,15 @@
+id: otp_ward
+name: 辖区
+domain: 港口边检
+identityKeys: [ward_code]
+description: >
+  边检辖区。布控指令的归属单元，也是数据可见范围的默认过滤维度。
+# 主数据：辖区定义由系统配置，直写仅留给 admin。
+permissions:
+  read: [duty_officer, inspector, commander, admin]
+  write: [admin]
+properties:
+  - {name: ward_code, type: string, required: true, description: 辖区代码}
+  - {name: name, type: string, required: true, description: 辖区名称}
+  - {name: supervisor_id, type: string, required: false,
+     description: 辖区负责人（otp_person 标识）}

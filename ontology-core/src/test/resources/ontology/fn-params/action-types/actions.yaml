@@ -1,0 +1,19 @@
+actions:
+  - id: createInspectionTask
+    name: 创建查验任务
+    target: otp_inspection_task
+    riskLevel: R2
+    effects:
+      update:
+        object: otp_inspection_task
+        set:
+          status: {const: PENDING}
+          sla:
+            from: fn.computeSla
+            params:
+              taskState: {from: target.status}
+              windowMinutes: {const: 120}
+              nested:
+                from: fn.identity
+                params:
+                  value: {from: target.status}

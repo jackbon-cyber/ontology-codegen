@@ -1,0 +1,7 @@
+id: otp_control_order
+name: 布控指令
+domain: 港口边检
+identityKeys: [order_code]
+dispalyName: 布控指令（拼写错误的字段名）
+properties:
+  - {name: order_code, type: string, required: true}

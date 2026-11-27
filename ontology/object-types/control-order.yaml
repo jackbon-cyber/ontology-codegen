@@ -1,0 +1,31 @@
+id: otp_control_order
+name: 布控指令
+domain: 港口边检
+identityKeys: [order_code, vessel_id]
+description: >
+  下发给边检单位的布控指令，关联目标船舶，构成查验闭环的起点。
+# 写权限为空 —— 布控指令的状态只能由 Action 改（布控/解除布控/标记处置）。
+# 直写端点因此不生成：绕过 Action 就绕过了 R3 人工审批闸门。
+permissions:
+  read: [duty_officer, inspector, commander, admin]
+  write: []
+properties:
+  - {name: order_code, type: string, required: true, description: 指令编号}
+  - {name: vessel_id, type: string, required: true, description: 目标船舶 MMSI/呼号}
+  - {name: control_type, type: string, required: true,
+     enum: [FUZAN, XINGYE, ZHONGZHI], description: 布控类型}
+  - {name: status, type: string, required: true, default: ACTIVE,
+     enum: [ACTIVE, SUSPENDED, RELEASED, DISPOSED], description: 布控状态}
+  - {name: effective_from, type: datetime, required: true}
+  - {name: effective_to, type: datetime, required: false}
+  - {name: rule_ref, type: string, required: false,
+     description: 关联的布控规则 ID（RAG 检索目标）}
+  - {name: release_reason, type: string, required: false}
+lifecycle:
+  stateField: status
+  initial: ACTIVE
+  transitions:
+    - {from: ACTIVE,    to: SUSPENDED, action: suspendControlOrder}
+    - {from: ACTIVE,    to: RELEASED,  action: closeControlOrder}
+    - {from: SUSPENDED, to: RELEASED,  action: closeControlOrder}
+    - {from: RELEASED,  to: DISPOSED,  action: markOrderDisposed}

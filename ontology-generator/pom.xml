@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.example.border</groupId>
+    <artifactId>ontology-codegen-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>ontology-generator</artifactId>
+  <packaging>maven-plugin</packaging>
+  <name>ontology-generator</name>
+  <description>从本体投影出代码的各类生成器</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.example.border</groupId>
+      <artifactId>ontology-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.freemarker</groupId>
+      <artifactId>freemarker</artifactId>
+    </dependency>
+
+    <!--
+      Maven 插件开发（Task 9）：Mojo 的运行时与注解。
+      两者都是 provided —— 由 Maven 运行时提供，不进插件产物。
+    -->
+    <dependency>
+      <groupId>org.apache.maven</groupId>
+      <artifactId>maven-plugin-api</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugin-tools</groupId>
+      <artifactId>maven-plugin-annotations</artifactId>
+    </dependency>
+    <!-- MavenProject 在 maven-core 里（不在 maven-plugin-api），用于把生成源码根加入编译源根。 -->
+    <dependency>
+      <groupId>org.apache.maven</groupId>
+      <artifactId>maven-core</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!--
+      H2 仅服务于「种子重放幂等（openspec §5.3）」的验证：
+      单元测试必须把生成的迁移脚本与种子数据真正灌进数据库跑两遍，
+      断言行数与内容一致 —— 只比对字符串证明不了「不产生重复行」。
+      版本由 spring-boot-dependencies BOM 管理（与 generated-app 用的是同一个 H2）。
+      测试作用域 —— 生产代码不依赖它。
+    -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!--
+      以下依赖仅服务于「编译期验证（I-5）」：测试里用真实的 javac 编译真正生成的源码。
+      生成器本体（src/main）不依赖它们，生产代码不受影响。
+    -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!--
+      mapstruct-processor 刻意【不】声明为 test scope 依赖。
+      原因：测试进程里的 javac 在组装 -processorpath 类加载器时，父加载器是 JVM 的系统类加载器 ——
+      若 mapstruct-processor 出现在测试 classpath 上，即使 -processorpath 指向空目录，
+      javac 仍会通过父加载器发现 org.mapstruct.ap.MappingProcessor 并生成实现类。
+      那会让「没有处理器就拿不到 MapperImpl」这条反向自检永远为假。
+      处理器 jar 由下方 maven-dependency-plugin:copy 单独复制到 target/processorpath/。
+    -->
+    <dependency>
+      <groupId>jakarta.persistence</groupId>
+      <artifactId>jakarta.persistence-api</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-context</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-web</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.data</groupId>
+      <artifactId>spring-data-jpa</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!--
+      P5/P6/P7 引入的新生成物需要这些类型才能被编译期验证解析：
+      spring-webmvc —— @RestControllerAdvice / @ExceptionHandler / @RequestBody；
+      spring-data-commons —— Pageable / Page；
+      jakarta.validation-api —— @Valid / @NotNull / @Pattern / @Size；
+      spring-tx —— @Transactional（此前经 spring-data-jpa 传递引入，此处显式声明）。
+    -->
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-webmvc</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.data</groupId>
+      <artifactId>spring-data-commons</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-tx</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.validation</groupId>
+      <artifactId>jakarta.validation-api</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+      </plugin>
+
+      <!--
+        为编译期验证（I-5）准备两样东西：
+        1) target/test-classpath.txt —— 测试进程的编译期 classpath（含全部传递依赖）；
+        2) target/processorpath/   —— lombok 与 mapstruct-processor 两个注解处理器 jar。
+        测试用它们组装 javac 的 -classpath / -processorpath。
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.7.0</version>
+        <executions>
+          <execution>
+            <id>build-test-classpath</id>
+            <phase>generate-test-resources</phase>
+            <goals>
+              <goal>build-classpath</goal>
+            </goals>
+            <configuration>
+              <includeScope>test</includeScope>
+              <outputFile>${project.build.directory}/test-classpath.txt</outputFile>
+            </configuration>
+          </execution>
+          <execution>
+            <id>copy-annotation-processors</id>
+            <phase>generate-test-resources</phase>
+            <goals>
+              <goal>copy</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/processorpath</outputDirectory>
+              <overWriteIfNewer>true</overWriteIfNewer>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>org.projectlombok</groupId>
+                  <artifactId>lombok</artifactId>
+                  <version>${lombok.version}</version>
+                  <type>jar</type>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>org.mapstruct</groupId>
+                  <artifactId>mapstruct-processor</artifactId>
+                  <version>${mapstruct.version}</version>
+                  <type>jar</type>
+                </artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!--
+        Maven 插件描述符（Task 9）。
+
+        <b>刻意保持 packaging 为 jar，不改成 maven-plugin</b>：
+        ontology-cli 依赖本模块的 jar 产物，改 packaging 会波及那条依赖链，
+        而本任务并不需要 maven-plugin 的「打包即插件」语义 ——
+        生成插件描述符（descriptor goal）已经足够让本模块作为插件被引用。
+
+        descriptor goal 从 @Mojo 注解生成 META-INF/maven/plugin.xml，
+        因此描述符与代码里的注解永远一致 —— 不存在「手写的 plugin.xml 与实际 Mojo 不符」
+        这种漂移。
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-plugin-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>default-descriptor</id>
+            <phase>process-classes</phase>
+            <goals>
+              <goal>descriptor</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+          <goalPrefix>ontology</goalPrefix>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

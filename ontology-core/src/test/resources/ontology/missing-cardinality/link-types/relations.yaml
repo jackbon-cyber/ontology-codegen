@@ -1,0 +1,5 @@
+links:
+  - id: BELONGS_TO_WARD
+    name: 属于辖区
+    source: otp_control_order
+    target: otp_ward

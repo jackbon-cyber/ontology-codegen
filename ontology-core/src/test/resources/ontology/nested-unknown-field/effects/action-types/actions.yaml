@@ -1,0 +1,10 @@
+actions:
+  - id: submitInspectionResult
+    name: 提交查验结论
+    target: otp_inspection_task
+    riskLevel: R2
+    effects:
+      update:
+        object: otp_inspection_task
+        sett:
+          status: {const: DONE}

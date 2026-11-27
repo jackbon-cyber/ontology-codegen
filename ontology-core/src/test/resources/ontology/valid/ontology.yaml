@@ -1,0 +1,29 @@
+id: otp-border-inspection
+version: 1.0.0
+domain: 港口边检
+owner: BORDER
+
+properties:
+  - shared.yaml
+
+objectTypes:
+  - control-order.yaml
+  - vessel.yaml
+  - inspection-task.yaml
+  - ward.yaml
+  - person.yaml
+  - terminal.yaml
+  - disposal-task.yaml
+
+linkTypes:
+  - relations.yaml
+
+actionTypes:
+  - inspection-task-actions.yaml
+  - disposal-task-actions.yaml
+  - control-order-actions.yaml
+
+functions:
+  - functions.yaml
+
+roles: roles.yaml

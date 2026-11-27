@@ -1,0 +1,8 @@
+actions:
+  - id: submitInspectionResult
+    name: 提交查验结论
+    target: otp_inspection_task
+    riskLevel: R2
+    request:
+      properties:
+        - {name: result, type: string, required: true, enum: [HIT, MISS], typoField: x}

@@ -1,0 +1,8 @@
+id: otp_disposal_task
+name: 处置任务
+domain: 港口边检
+identityKeys: [task_code]
+extension: true
+extensionRef: docs/mdm-extension-request.md
+properties:
+  - {name: task_code, type: string, required: true}

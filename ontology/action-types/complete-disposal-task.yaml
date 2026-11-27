@@ -1,0 +1,35 @@
+id: completeDisposalTask
+name: 提交处置结果
+target: otp_disposal_task
+targetKey: task_code
+riskLevel: R2
+summary: >
+  处置人提交处置反馈，处置任务进入待复核。
+request:
+  properties:
+    - {name: task_code, type: string, required: true, description: 处置任务编号}
+    - {name: feedback, type: string, required: true, description: 处置完成反馈}
+authorization:
+  allow: [commander]
+  deny: []
+  requireApproval: false
+effects:
+  update:
+    object: otp_disposal_task
+    set:
+      status: {const: REVIEW_PENDING}
+      feedback: {from: request.feedback}
+  create: []
+  links: []
+outcome:
+  field: request.task_code
+  outcomes:
+    - when: {exists: true}
+      then:
+        pendingActions: []
+        requiredApproval: []
+        events:
+          - {type: otp.task.changed,
+             payload: {taskId: {from: request.task_code}, status: {const: REVIEW_PENDING}}}
+audit:
+  logFields: [task_code, feedback]

@@ -1,0 +1,95 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: JDK ${{ matrix.java }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        java: ['21']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ matrix.java }}
+          distribution: temurin
+          cache: maven
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Build and test
+        run: mvn -B clean verify
+
+      - name: Upload surefire reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: '**/target/surefire-reports/**'
+          retention-days: 7
+
+  ontology-validate:
+    name: Ontology validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+
+      # 本体是事实源 —— 它必须自己站得住。
+      # 这一步与 Java 代码无关：即使生成器坏了，本体的合法性也应当独立成立。
+      - name: Validate ontology
+        run: mvn -B -q -pl ontology-cli -am install -DskipTests && \
+             java -cp "ontology-cli/target/classes;ontology-core/target/classes;ontology-generator/target/classes:$HOME/.m2/repository/info/picocli/picocli/4.7.7/picocli-4.7.7.jar:$HOME/.m2/repository/org/yaml/snakeyaml/2.3/snakeyaml-2.3.jar" \
+             com.example.border.ontology.cli.OntologyCli validate -d ontology
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 公开仓库不允许有密钥进入历史。
+      # 扫描整个 git 历史（不只是 HEAD）—— 删掉的文件仍在历史里。
+      - name: Scan history for secrets
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          PATTERN='(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)'
+          if git log -p --all | grep -nE "$PATTERN"; then
+            echo "::error::检测到疑似密钥，请撤销并轮换该凭据"
+            exit 1
+          fi
+          echo "✅ 未在 git 历史中检测到密钥"

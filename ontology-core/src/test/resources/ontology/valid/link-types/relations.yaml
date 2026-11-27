@@ -1,0 +1,49 @@
+links:
+  - id: BELONGS_TO_WARD
+    name: 属于辖区
+    source: otp_control_order
+    target: otp_ward
+    cardinality: many_to_one
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [commander]}
+  - id: MATCHES_VESSEL
+    name: 命中船舶
+    source: otp_control_order
+    target: otp_vessel
+    cardinality: many_to_one
+    inverse: HAS_ORDER
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [system]}
+  - id: GENERATES_TASK
+    name: 生成任务
+    source: otp_control_order
+    target: otp_inspection_task
+    cardinality: one_to_many
+    inverse: DERIVED_FROM_ORDER
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [system]}
+  - id: DERIVED_FROM_ORDER
+    name: 源自指令
+    source: otp_inspection_task
+    target: otp_control_order
+    cardinality: many_to_one
+    inverse: GENERATES_TASK
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [system]}
+  - id: ASSIGNED_TO
+    name: 指派给
+    source: otp_inspection_task
+    target: otp_person
+    cardinality: many_to_one
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [commander]}
+  - id: AT_BERTH
+    name: 停泊于
+    source: otp_vessel
+    target: otp_terminal
+    cardinality: many_to_one
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [system]}
+  # HAS_ORDER 在 MDM 白名单中存在（源文档 §9.2 otp_vessel 行）。不声明它会让
+  # MATCHES_VESSEL.inverse 悬空 —— 按「inverse 必须指向已声明的 link」的规则会被判为错误。
+  - id: HAS_ORDER
+    name: 持有布控指令
+    source: otp_vessel
+    target: otp_control_order
+    cardinality: many_to_one
+    inverse: MATCHES_VESSEL
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [system]}

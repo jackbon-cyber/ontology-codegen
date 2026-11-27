@@ -1,0 +1,20 @@
+functions:
+  - id: computeTaskSla
+    name: 任务时限计算
+    kind: computed
+    inputs:
+      - {name: task, type: otp_inspection_task}
+      - {name: windowMinutes, type: integer, default: 120}
+    implementation:
+      language: java
+      ref: com.example.border.ontology.fn.ComputeTaskSlaFunction
+  - id: hitControlRule
+    name: 布控命中判定
+    kind: computed
+    inputs:
+      - {name: vessel, type: otp_vessel}
+      - {name: controlOrder, type: otp_control_order}
+      - {name: windowMinutes, type: integer, default: 120}
+    implementation:
+      language: java
+      ref: com.example.border.ontology.fn.HitControlRuleFunction

@@ -1,0 +1,35 @@
+id: markOrderDisposed
+name: 标记布控已处置
+target: otp_control_order
+targetKey: order_code
+riskLevel: R3
+summary: >
+  不可逆动作 —— 布控指令归档处置须人工审批后执行（R3 闸门：直调一律拒绝）。
+request:
+  properties:
+    - {name: order_code, type: string, required: true, description: 布控指令编号}
+    - {name: reason, type: string, required: true, description: 处置完成说明}
+authorization:
+  allow: [commander]
+  deny: []
+  requireApproval: true
+effects:
+  update:
+    object: otp_control_order
+    set:
+      status: {const: DISPOSED}
+      release_reason: {from: request.reason}
+  create: []
+  links: []
+outcome:
+  field: request.order_code
+  outcomes:
+    - when: {exists: true}
+      then:
+        pendingActions: []
+        requiredApproval: []
+        events:
+          - {type: otp.workflow.changed,
+             payload: {orderCode: {from: request.order_code}, status: {const: DISPOSED}}}
+audit:
+  logFields: [order_code, reason]

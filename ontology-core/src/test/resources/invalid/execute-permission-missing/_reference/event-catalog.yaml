@@ -1,0 +1,10 @@
+# EventHub 事件契约 —— 校验器测试用的最小冻结参考
+frozen:
+  - eventType: otp.workflow.changed
+    producer: BORDER
+    consumers: [运维监控]
+    payloadSchema: §23.3.3
+
+pendingAddition: []
+
+domainProduct: BORDER

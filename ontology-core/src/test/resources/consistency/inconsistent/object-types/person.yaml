@@ -1,0 +1,6 @@
+id: otp_person
+name: 人员
+domain: 港口边检
+identityKeys: [person_id]
+properties:
+  - {name: person_id, type: string, required: true}

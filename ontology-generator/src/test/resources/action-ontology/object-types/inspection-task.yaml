@@ -1,0 +1,7 @@
+id: otp_inspection_task
+name: 查验任务
+domain: 港口边检
+identityKeys: [task_code]
+properties:
+  - {name: task_code, type: string, required: true, description: 查验任务编号}
+  - {name: status, type: string, required: false, enum: [PENDING, DONE], description: 任务状态}

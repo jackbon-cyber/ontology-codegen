@@ -1,0 +1,5 @@
+id: otp_anchor
+name: 锚地
+domain: 港口边检
+properties:
+  - {name: anchor_name, type: string, required: true, description: 锚地名称}

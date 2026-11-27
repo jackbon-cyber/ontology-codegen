@@ -1,0 +1,35 @@
+id: closeControlOrder
+name: 解除布控
+target: otp_control_order
+targetKey: order_code
+riskLevel: R3
+summary: >
+  不可逆动作 —— 解除布控须人工审批后执行（R3 闸门：直调一律拒绝）。
+request:
+  properties:
+    - {name: order_code, type: string, required: true, description: 布控指令编号}
+    - {name: reason, type: string, required: true, description: 解除原因}
+authorization:
+  allow: [commander]
+  deny: []
+  requireApproval: true
+effects:
+  update:
+    object: otp_control_order
+    set:
+      status: {const: RELEASED}
+      release_reason: {from: request.reason}
+  create: []
+  links: []
+outcome:
+  field: request.order_code
+  outcomes:
+    - when: {exists: true}
+      then:
+        pendingActions: []
+        requiredApproval: []
+        events:
+          - {type: otp.workflow.changed,
+             payload: {orderCode: {from: request.order_code}, status: {const: RELEASED}}}
+audit:
+  logFields: [order_code, reason]

@@ -1,0 +1,22 @@
+objectTypes:
+  - id: otp_terminal
+    name: 泊位
+    domain: 港口边检
+    identityKeys: [terminal_code]
+    relationWhitelist:
+      - {link: AT_BERTH, target: otp_vessel}
+  - id: otp_vessel
+    name: 船舶
+    domain: 港口边检
+    identityKeys: [vessel_id]
+    relationWhitelist:
+      - {link: HAS_ORDER, target: otp_control_order}
+      - {link: AT_BERTH, target: otp_terminal}
+  - id: otp_control_order
+    name: 布控指令
+    domain: 港口边检
+    identityKeys: [order_code, vessel_id]
+    relationWhitelist:
+      - {link: MATCHES_VESSEL, target: otp_vessel}
+
+domainProduct: BORDER

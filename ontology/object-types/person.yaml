@@ -1,0 +1,17 @@
+id: otp_person
+name: 人员
+domain: 港口边检
+identityKeys: [person_id]
+description: >
+  边检人员（核查员 / 指挥员 / 值班员）。任务指派与审批记录的主体。
+# 人员由 IAM 维护，直写仅留给 admin。
+permissions:
+  read: [duty_officer, inspector, commander, admin]
+  write: [admin]
+properties:
+  - {name: person_id, type: string, required: true, description: 人员标识}
+  - {name: name, type: string, required: true, description: 姓名}
+  - {name: person_type, type: string, required: true, default: INSPECTOR,
+     enum: [INSPECTOR, COMMANDER, DUTY_OFFICER, ADMIN], description: 人员角色}
+  - {name: id_number, type: string, required: false, description: 证件号（敏感字段）}
+  - {name: phone, type: string, required: false, description: 联系电话}

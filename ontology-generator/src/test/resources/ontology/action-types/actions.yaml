@@ -1,0 +1,32 @@
+actions:
+  - id: submitInspectionResult
+    name: 提交查验结论
+    target: otp_inspection_task
+    targetKey: task_code
+    riskLevel: R2
+    summary: 提交人工核查结论。
+    request:
+      properties:
+        - {name: task_code, type: string, required: true}
+        - {name: result, type: string, required: true, enum: [HIT, MISS]}
+    authorization:
+      allow: [inspector]
+      deny: []
+      requireApproval: false
+    outcome:
+      field: request.result
+      outcomes:
+        - when: {equals: HIT}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: otp.task.completed
+                payload: {taskId: {from: target.task_code}}
+        - when: {equals: MISS}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: otp.task.completed
+                payload: {taskId: {from: target.task_code}}

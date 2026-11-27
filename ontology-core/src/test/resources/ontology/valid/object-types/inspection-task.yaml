@@ -1,0 +1,28 @@
+id: otp_inspection_task
+name: 查验任务
+domain: 港口边检
+identityKeys: [task_code]
+permissions:
+  read: [duty_officer, inspector, commander, admin]
+  write: [duty_officer, inspector, system]
+properties:
+  - {name: task_code, type: string, required: true}
+  - {name: task_type, type: string, required: true, default: INSPECTION, enum: [INSPECTION, VERIFICATION, DISPOSAL, ALERT_HANDLE]}
+  - {name: status, type: string, required: true, default: PENDING, enum: [PENDING, IN_PROGRESS, DONE, OVERDUE]}
+  - {name: order_code, type: string, required: false, description: 派生来源的布控指令编号}
+  - {name: assignee_id, type: string, required: false}
+  - {name: operator, type: string, required: false, description: 受理人（指派动作写入）}
+  - {name: verification_result, type: string, required: false, enum: [HIT, MISS]}
+  - {name: verified_by, type: string, required: false}
+  - {name: verified_at, type: datetime, required: false}
+  - {name: conclusion, type: string, required: false}
+  - {name: evidence_refs, type: string, required: false, collection: list, description: 证据引用列表}
+  - {name: sla, type: string, required: false, description: 任务时限（派生）}
+lifecycle:
+  stateField: status
+  initial: PENDING
+  transitions:
+    - {from: PENDING, to: IN_PROGRESS, action: assignInspectionTask}
+    - {from: IN_PROGRESS, to: DONE, action: submitInspectionResult}
+    - {from: PENDING, to: DONE, action: submitInspectionResult}
+  externalStates: [OVERDUE]

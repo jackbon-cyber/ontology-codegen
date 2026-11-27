@@ -1,0 +1,7 @@
+id: otp_terminal
+name: 泊位
+domain: 港口边检
+identityKeys: [terminal_code]
+properties:
+  - {name: terminal_code, type: string, required: true, description: 泊位编号}
+  - {name: terminal_name, type: string, required: false, description: 泊位名称}

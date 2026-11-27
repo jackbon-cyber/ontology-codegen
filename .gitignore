@@ -1,0 +1,34 @@
+# 编译产物
+target/
+build/
+out/
+*.class
+*.jar
+*.war
+*.log
+
+# 依赖目录
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+# IDE / 系统
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 本地密钥与配置
+.env
+.env.local
+*.local
+local.properties
+application-local.yml
+application-local.yaml
+
+# 构建期生成的中间目录
+**/generated-sources/
+**/processorpath/
+surefire-reports/

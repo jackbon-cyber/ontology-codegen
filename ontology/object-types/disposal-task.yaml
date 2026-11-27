@@ -1,0 +1,35 @@
+id: otp_disposal_task
+name: 处置任务
+domain: 港口边检
+identityKeys: [task_code]
+description: >
+  布控命中后的处置任务。由指挥员驱动，走「待处置→处置中→待复核→已关闭」四态闭环。
+extension: true
+extensionRef: docs/mdm-extension-request.md
+# 写权限：处置任务的三态流转由 Action 改（创建/启动/提交/关闭），
+# 直写仅留给指挥员补充处置反馈。
+permissions:
+  read: [duty_officer, inspector, commander, admin]
+  write: [commander]
+properties:
+  - {name: task_code, type: string, required: true}
+  - {name: task_type, type: string, required: true, default: DISPOSAL,
+     enum: [DISPOSAL, ALERT_HANDLE]}
+  - {name: status, type: string, required: true, default: PENDING,
+     enum: [PENDING, IN_PROGRESS, REVIEW_PENDING, DONE],
+     description: 处置状态（对齐源文档 §8.5 预警处置流程五态）}
+  - {name: assignee_id, type: string, required: false}
+  - {name: source_order_code, type: string, required: false,
+     description: 来源布控指令编号（引用 otp_control_order.order_code）}
+  - {name: conclusion, type: string, required: false}
+  - {name: feedback, type: string, required: false,
+     description: 处置完成反馈}
+lifecycle:
+  stateField: status
+  initial: PENDING
+  transitions:
+    - {from: PENDING,       to: IN_PROGRESS,    action: startDisposalTask}
+    - {from: IN_PROGRESS,   to: REVIEW_PENDING, action: completeDisposalTask}
+    - {from: REVIEW_PENDING, to: DONE,          action: closeDisposalTask}
+  note: >
+    五态取自源文档 §8.5「待核查→核查中→待处置→处置中→待复核→已关闭」中的处置侧三态。

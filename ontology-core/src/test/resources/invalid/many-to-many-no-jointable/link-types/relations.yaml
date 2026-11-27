@@ -1,0 +1,9 @@
+links:
+  - id: OWNS_VESSEL
+    name: owns vessel
+    source: otp_person
+    target: otp_vessel
+    cardinality: many_to_many
+    permissions:
+      read: [admin]
+      write: [admin]

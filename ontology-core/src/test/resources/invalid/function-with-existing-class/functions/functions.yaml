@@ -1,0 +1,8 @@
+functions:
+  - id: computeTaskSla
+    name: 任务时限计算
+    kind: computed
+    inputs: []
+    implementation:
+      language: java
+      ref: com.example.border.ontology.fn.ComputeTaskSlaFunction

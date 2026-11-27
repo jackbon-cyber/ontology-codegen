@@ -1,0 +1,10 @@
+# 共享属性 —— 所有 Object Type 自动继承
+shared:
+  - {name: tenant_id, type: string, required: true, description: 租户标识}
+  - {name: source_system, type: string, required: true, description: 来源系统}
+  - {name: source_record_id, type: string, required: true, description: 来源记录主键}
+  - {name: valid_from, type: datetime, required: true}
+  - {name: valid_to, type: datetime, required: false}
+  - {name: object_version, type: integer, required: true, default: 1}
+  - {name: created_at, type: datetime, required: true, auto: now}
+  - {name: updated_at, type: datetime, required: true, auto: now}

@@ -1,0 +1,5 @@
+roles:
+  - id: duty_officer
+    name: 值班员
+    iamRole: duty_officer
+    permissions: ["*"]

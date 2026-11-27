@@ -1,0 +1,4 @@
+shared:
+  - {name: retry_limit, type: integer, required: true, default: 120}
+  - {name: enabled, type: boolean, required: true, default: true}
+  - {name: ratio, type: decimal, required: true, default: 1.5}

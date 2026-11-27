@@ -1,0 +1,19 @@
+id: otp_vessel
+name: 船舶
+domain: 港口边检
+identityKeys: [vessel_id]
+description: >
+  边检对象船舶。承载布控命中判定所需的时间序列与静态属性。
+# 主数据：船舶信息来自 MDM，本域只读。直写仅留给 admin（系统配置操作）。
+permissions:
+  read: [duty_officer, inspector, commander, admin]
+  write: [admin]
+properties:
+  - {name: vessel_id, type: string, required: true, description: 船舶 MMSI/呼号}
+  - {name: vessel_name, type: string, required: false, description: 船名}
+  - {name: vessel_type, type: string, required: false,
+     enum: [CONTAINER, BULK, TANKER, RO_RO, PASSENGER, OTHER], description: 船型}
+  - {name: flag, type: string, required: false, description: 船旗}
+  - {name: gross_tonnage, type: integer, required: false, description: 总吨}
+  - {name: is_dangerous, type: boolean, required: false, default: false,
+     description: 是否危险品船}

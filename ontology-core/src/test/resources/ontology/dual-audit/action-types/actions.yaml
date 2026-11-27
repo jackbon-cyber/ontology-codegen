@@ -1,0 +1,8 @@
+actions:
+  - id: createInspectionTask
+    name: 创建查验任务
+    target: otp_inspection_task
+    riskLevel: R2
+    audit:
+      logFields: [order_code]
+    auditLogFields: [order_code]

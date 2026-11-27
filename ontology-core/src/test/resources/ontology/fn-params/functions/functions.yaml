@@ -1,0 +1,19 @@
+functions:
+  - id: computeSla
+    name: SLA 计算
+    kind: computed
+    inputs:
+      - {name: taskState, type: string}
+      - {name: windowMinutes, type: integer, default: 120}
+      - {name: nested, type: string}
+    implementation:
+      language: java
+      ref: com.example.border.ontology.fn.ComputeTaskSlaFunction
+  - id: identity
+    name: 恒等函数
+    kind: computed
+    inputs:
+      - {name: value, type: string}
+    implementation:
+      language: java
+      ref: com.example.border.ontology.fn.ComputeTaskSlaFunction

@@ -1,0 +1,27 @@
+# 本体函数 —— 阶段 1 全部为 computed（不改对象，改对象走 effects）
+#
+# 阶段 1 用 Java 实现。对齐源文档 §6.3「布控命中模型」：
+#   join(vessel_id) → time_window_filter(last_120min) → sequence_rolling(停泊时长均值)
+#   → rule_match(布控规则表达式)。规则表达式文本后续由 RAG 提供（阶段 2）。
+
+functions:
+  - id: hitControlRule
+    name: 布控命中判定
+    kind: computed
+    inputs:
+      - {name: vessel, type: otp_vessel}
+      - {name: controlOrder, type: otp_control_order}
+      - {name: windowMinutes, type: integer, default: 120}
+    implementation:
+      language: java
+      ref: com.example.border.ontology.fn.HitControlRuleFunction
+
+  - id: computeTaskSla
+    name: 计算任务剩余 SLA
+    kind: computed
+    inputs:
+      - {name: task, type: otp_inspection_task}
+      - {name: windowMinutes, type: integer, default: 120}
+    implementation:
+      language: java
+      ref: com.example.border.ontology.fn.ComputeTaskSlaFunction

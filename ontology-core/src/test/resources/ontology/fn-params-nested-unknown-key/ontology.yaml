@@ -1,0 +1,17 @@
+id: otp-fn-params-nested-unknown-key
+version: 1.0.0
+domain: 港口边检
+
+properties:
+  - shared.yaml
+
+objectTypes: []
+
+linkTypes: []
+
+actionTypes:
+  - actions.yaml
+
+functions: []
+
+roles: roles.yaml

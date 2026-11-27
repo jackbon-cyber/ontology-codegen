@@ -1,0 +1,37 @@
+roles:
+  - id: admin
+    name: 管理员
+    iamRole: admin
+    permissions: ["*"]
+  - id: duty_officer
+    name: 值班员
+    iamRole: duty_officer
+    permissions: [read:*, execute:createInspectionTask, execute:assignInspectionTask,
+                  write:otp_inspection_task]
+  - id: inspector
+    name: 核查员
+    iamRole: inspector
+    permissions: [read:*, execute:assignInspectionTask, execute:submitInspectionResult,
+                  execute:createDisposalTask,
+                  write:otp_inspection_task]
+  - id: commander
+    name: 指挥员
+    iamRole: commander
+    permissions:
+      - read:*
+      - execute:closeControlOrder
+      - execute:markOrderDisposed
+      - execute:suspendControlOrder
+      - execute:assignInspectionTask
+      - execute:createDisposalTask
+      - execute:startDisposalTask
+      - execute:completeDisposalTask
+      - execute:closeDisposalTask
+      - approve:closeControlOrder
+      - approve:markOrderDisposed
+      - approve:suspendControlOrder
+  - id: system
+    name: 系统代理
+    internal: true
+    permissions: [read:*, execute:createInspectionTask, execute:createDisposalTask,
+                  write:otp_inspection_task]

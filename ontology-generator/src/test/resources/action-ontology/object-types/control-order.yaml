@@ -1,0 +1,9 @@
+id: otp_control_order
+name: 布控指令
+domain: 港口边检
+identityKeys: [order_code, vessel_id]
+properties:
+  - {name: order_code, type: string, required: true, description: 布控指令编号}
+  - {name: vessel_id, type: string, required: true, description: 目标船舶标识}
+  - {name: status, type: string, required: false, description: 指令状态}
+  - {name: release_reason, type: string, required: false, description: 解除原因}

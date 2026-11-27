@@ -1,0 +1,50 @@
+# MDM 对象类型表 —— 一致性校验测试用的冻结参考
+objectTypes:
+  - id: otp_control_order
+    name: 布控指令
+    domain: 港口边检
+    identityKeys: [order_code, vessel_id]
+    relationWhitelist:
+      - {link: BELONGS_TO_WARD, target: otp_ward}
+      - {link: MATCHES_VESSEL, target: otp_vessel}
+
+  - id: otp_vessel
+    name: 船舶
+    domain: 港口边检
+    identityKeys: [vessel_id]
+    relationWhitelist:
+      - {link: AT_BERTH, target: otp_terminal}
+
+  - id: otp_ward
+    name: 辖区
+    domain: 港口边检
+    identityKeys: [ward_code]
+    relationWhitelist: []
+
+  - id: otp_terminal
+    name: 码头/泊位
+    domain: 港口边检
+    identityKeys: [terminal_code]
+    relationWhitelist: []
+
+  - id: otp_person
+    name: 人员
+    domain: 港口边检
+    identityKeys: [person_id]
+    relationWhitelist: []
+
+  - id: otp_inspection_task
+    name: 查验任务
+    domain: 港口边检
+    identityKeys: [task_code]
+    relationWhitelist: []
+
+  - id: otp_disposal_task
+    name: 处置任务
+    domain: 港口边检
+    identityKeys: [task_code]
+    extension: true
+    extensionRef: docs/mdm-extension-request.md
+    relationWhitelist: []
+
+domainProduct: BORDER

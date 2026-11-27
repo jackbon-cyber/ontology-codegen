@@ -1,0 +1,33 @@
+id: closeDisposalTask
+name: 关闭处置任务
+target: otp_disposal_task
+targetKey: task_code
+riskLevel: R2
+summary: >
+  指挥员复核处置反馈后关闭处置任务。
+request:
+  properties:
+    - {name: task_code, type: string, required: true, description: 处置任务编号}
+authorization:
+  allow: [commander]
+  deny: []
+  requireApproval: false
+effects:
+  update:
+    object: otp_disposal_task
+    set:
+      status: {const: DONE}
+  create: []
+  links: []
+outcome:
+  field: request.task_code
+  outcomes:
+    - when: {exists: true}
+      then:
+        pendingActions: []
+        requiredApproval: []
+        events:
+          - {type: otp.task.changed,
+             payload: {taskId: {from: request.task_code}, status: {const: DONE}}}
+audit:
+  logFields: [task_code]

@@ -1,0 +1,34 @@
+actions:
+  - id: touchVessel
+    name: touch vessel
+    target: otp_vessel
+    riskLevel: R1
+    outcome:
+      field: request.x
+      outcomes:
+        - when: {equals: FIRST}
+          then:
+            pendingActions:
+              - action: openTask
+                params: {}
+            requiredApproval: []
+            events:
+              - type: otp.workflow.changed
+                payload: {}
+        - when: {equals: SECOND}
+          then:
+            pendingActions:
+              - action: noSuchAction
+                params: {}
+            requiredApproval: []
+            events:
+              - type: otp.workflow.changed
+                payload: {}
+  - id: openTask
+    name: open task
+    target: otp_vessel
+    targetKey: vessel_id
+    riskLevel: R1
+    authorization:
+      allow: [admin]
+      deny: []

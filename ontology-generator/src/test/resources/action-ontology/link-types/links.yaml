@@ -1,0 +1,10 @@
+links:
+  - id: ORDER_TASK
+    name: 查验任务关联布控指令
+    source: otp_inspection_task
+    target: otp_control_order
+    cardinality: many_to_one
+    joinTable: null
+    permissions:
+      read: [inspector, commander]
+      write: [inspector, commander]

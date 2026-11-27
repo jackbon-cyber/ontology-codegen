@@ -1,0 +1,103 @@
+actions:
+  - id: closeControlOrder
+    name: 解除布控
+    target: otp_control_order
+    targetKey: order_code
+    riskLevel: R3
+    summary: 不可逆动作 —— 解除布控须人工审批后执行。
+    request:
+      properties:
+        - {name: order_code, type: string, required: true, description: 布控指令编号}
+        - {name: reason, type: string, required: true, description: 解除原因}
+    authorization:
+      allow: [commander]
+      deny: []
+      requireApproval: true
+    effects:
+      update:
+        object: otp_control_order
+        set:
+          status: {const: RELEASED}
+          release_reason: {from: request.reason}
+      create: []
+      links: []
+    outcome:
+      field: request.order_code
+      outcomes:
+        - when: {exists: true}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: otp.workflow.changed
+                payload: {orderCode: {from: request.order_code}, status: {const: RELEASED}}
+    audit:
+      logFields: [order_code, reason]
+
+  - id: markOrderDisposed
+    name: 标记布控已处置
+    target: otp_control_order
+    targetKey: order_code
+    riskLevel: R3
+    summary: 不可逆动作 —— 标记布控指令已处置完毕。
+    request:
+      properties:
+        - {name: order_code, type: string, required: true}
+    authorization:
+      allow: [commander]
+      deny: []
+      requireApproval: true
+    effects:
+      update:
+        object: otp_control_order
+        set:
+          status: {const: DISPOSED}
+      create: []
+      links: []
+    outcome:
+      field: request.order_code
+      outcomes:
+        - when: {exists: true}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: otp.workflow.changed
+                payload: {orderCode: {from: request.order_code}, status: {const: DISPOSED}}
+    audit:
+      logFields: [order_code]
+
+  - id: suspendControlOrder
+    name: 暂停布控
+    target: otp_control_order
+    targetKey: order_code
+    riskLevel: R3
+    summary: 不可逆动作 —— 暂停布控指令。
+    request:
+      properties:
+        - {name: order_code, type: string, required: true}
+        - {name: reason, type: string, required: true, description: 暂停原因}
+    authorization:
+      allow: [commander]
+      deny: []
+      requireApproval: true
+    effects:
+      update:
+        object: otp_control_order
+        set:
+          status: {const: SUSPENDED}
+          release_reason: {from: request.reason}
+      create: []
+      links: []
+    outcome:
+      field: request.order_code
+      outcomes:
+        - when: {exists: true}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: otp.workflow.changed
+                payload: {orderCode: {from: request.order_code}, status: {const: SUSPENDED}}
+    audit:
+      logFields: [order_code, reason]

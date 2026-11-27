@@ -1,0 +1,13 @@
+roles:
+  - id: inspector
+    name: 核查员
+    iamRole: inspector
+    permissions: ["read:*"]
+  - id: commander
+    name: 指挥员
+    iamRole: commander
+    permissions: ["read:*", "write:*"]
+  - id: auditor
+    name: 审批员
+    iamRole: auditor
+    permissions: ["read:*", "approve:closeControlOrder"]

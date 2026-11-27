@@ -1,0 +1,9 @@
+roles:
+  - id: admin
+    name: administrator
+    iamRole: admin
+    permissions: ["*"]
+  - id: warden
+    name: warden
+    iamRole: warden
+    permissions: ["*"]

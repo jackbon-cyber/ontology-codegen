@@ -1,0 +1,23 @@
+links:
+  # 一对<b>互为 inverse 的 many_to_one</b> —— 描述的是同一条边（船 ↔ 指令）。
+  #
+  # 生成器按「外键总在多的一侧」给两条边<b>各建一个外键列</b>
+  # （otp_control_order.matches_vessel_id 与 otp_vessel.has_order_id），
+  # 于是外键图里有环。这正是「同一条事实存两处」的表现。
+  - id: MATCHES_VESSEL
+    name: 命中船舶
+    source: otp_control_order
+    target: otp_vessel
+    cardinality: many_to_one
+    inverse: HAS_ORDER
+  - id: HAS_ORDER
+    name: 持有布控指令
+    source: otp_vessel
+    target: otp_control_order
+    cardinality: many_to_one
+    inverse: MATCHES_VESSEL
+  - id: AT_BERTH
+    name: 停泊于
+    source: otp_vessel
+    target: otp_terminal
+    cardinality: many_to_one

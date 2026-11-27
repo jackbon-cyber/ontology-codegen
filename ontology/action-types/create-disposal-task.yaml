@@ -1,0 +1,38 @@
+id: createDisposalTask
+name: 创建处置任务
+target: otp_disposal_task
+riskLevel: R2
+summary: >
+  查验结论命中后创建处置任务，挂接到来源布控指令。
+request:
+  properties:
+    - {name: task_code, type: string, required: true, description: 处置任务编号}
+    - {name: order_code, type: string, required: false,
+       description: 来源布控指令编号}
+    - {name: conclusion, type: string, required: false, description: 承接的核查结论}
+authorization:
+  allow: [commander, inspector]
+  deny: []
+  requireApproval: false
+effects:
+  create:
+    - object: otp_disposal_task
+      set:
+        task_code: {from: request.task_code}
+        task_type: {const: DISPOSAL}
+        status: {const: PENDING}
+        conclusion: {from: request.conclusion}
+        source_order_code: {from: request.order_code}
+  links: []
+outcome:
+  field: request.task_code
+  outcomes:
+    - when: {exists: true}
+      then:
+        pendingActions: []
+        requiredApproval: []
+        events:
+          - {type: disposal.task.created,
+             payload: {taskId: {from: request.task_code}}}
+audit:
+  logFields: [task_code, order_code, conclusion]

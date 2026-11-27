@@ -1,0 +1,43 @@
+spring:
+  datasource:
+    # H2 的 PostgreSQL 兼容模式 —— 本体的迁移脚本按 PostgreSQL 方言写。
+    url: jdbc:h2:mem:border;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      # 表结构由 Flyway 的迁移脚本负责，JPA 不再自动建表 ——
+      # 两边都建会掩盖「迁移脚本缺表」的问题。
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    enabled: true
+    # 迁移脚本由代码生成器写入 target/classes/db/migration/。
+    locations: classpath:db/migration
+
+server:
+  servlet:
+    encoding:
+      # 响应强制带 charset。
+      #
+      # 为什么必须显式声明：Spring 处理静态资源时，Content-Type 只给出
+      # `text/html` 而不带 charset —— 浏览器只能靠 HTML 里的 <meta charset> 猜。
+      # 那条路能走通，但少一层保障就没必要少一层：
+      # 一旦有人改了 index.html 的 meta 标签（或用别的工具处理），
+      # 中文界面会变成乱码，而这种问题在演示现场才看得见。
+      charset: UTF-8
+      force-response: true
+
+# 本体工作台 —— 让本体可以在界面里浏览与编辑。
+#
+# dir 指向本体目录：它就是仓库里的 ontology/，本体<b>不落库</b> ——
+# 界面直接编辑这些文件，Git 直接看到改动，构建直接消费它们。
+# 默认值相对 jar 的运行目录（通常是在 generated-app/ 下启动）。
+app:
+  ontology:
+    dir: ../ontology
+    # 生成物输出目录。与构建期的 Maven 插件同一处 ——
+    # 两边写的是同一个目录，不会产生「两份生成物」。
+    output-dir: ../generated-app/target/generated-sources
+

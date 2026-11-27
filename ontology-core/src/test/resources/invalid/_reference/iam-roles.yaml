@@ -1,0 +1,11 @@
+# IAM 角色 —— 校验器测试用的最小冻结参考
+iamRoles:
+  - id: admin
+    name: 管理员
+    description: 系统管理与配置
+
+internalIdentities:
+  - id: system
+    description: 内部系统身份
+
+domainProduct: BORDER

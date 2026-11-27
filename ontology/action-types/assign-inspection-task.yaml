@@ -1,0 +1,40 @@
+id: assignInspectionTask
+name: 指派查验任务
+target: otp_inspection_task
+targetKey: task_code
+riskLevel: R1
+summary: >
+  将查验任务指派给具体核查员，任务进入执行中。
+request:
+  properties:
+    - {name: task_code, type: string, required: true, description: 查验任务编号}
+    - {name: assignee_id, type: string, required: true,
+       description: 被指派人员（otp_person 标识）}
+authorization:
+  allow: [duty_officer, inspector]
+  deny: []
+  requireApproval: false
+effects:
+  update:
+    object: otp_inspection_task
+    set:
+      status: {const: IN_PROGRESS}
+      assignee_id: {from: request.assignee_id}
+  create: []
+  # ASSIGNED_TO 是未被 inverse 配对的 many_to_one —— 外键落在源表
+  # otp_inspection_task.assigned_to_id 上（见生成器 RelationPlan 的裁决）。
+  # 声明它，指派动作才真的建立关系，而不只是写了一个字符串列。
+  links:
+    - {link: ASSIGNED_TO, target: {from: request.assignee_id}}
+outcome:
+  field: request.task_code
+  outcomes:
+    - when: {exists: true}
+      then:
+        pendingActions: []
+        requiredApproval: []
+        events:
+          - {type: otp.task.assigned,
+             payload: {taskId: {from: request.task_code}, assigneeId: {from: request.assignee_id}}}
+audit:
+  logFields: [task_code, assignee_id]

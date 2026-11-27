@@ -1,0 +1,17 @@
+actions:
+  - id: touchVessel
+    name: touch vessel
+    target: otp_vessel
+    targetKey: vessel_id
+    riskLevel: R1
+    effects:
+      update:
+        object: otp_vessel
+        set:
+          status:
+            from: fn.computeSla
+            params:
+              taskState: {from: target.status}
+              typoParam: {const: 1}
+      create: []
+      links: []

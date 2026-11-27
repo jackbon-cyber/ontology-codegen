@@ -1,0 +1,41 @@
+id: otp_inspection_task
+name: 查验任务
+domain: 港口边检
+identityKeys: [task_code]
+description: >
+  边检查验任务。由布控指令派生，指派给核查员执行现场查验并回填结论。
+# 写权限：任务由 Action 改（创建/指派/提交结论），值班员与核查员可直写辅助字段。
+# 注意 —— 直写仍要过 Action 之外的独立鉴权，不共享 Action 的规则校验与事件发布。
+permissions:
+  read: [duty_officer, inspector, commander, admin]
+  write: [duty_officer, inspector]
+properties:
+  - {name: task_code, type: string, required: true}
+  - {name: task_type, type: string, required: true, default: INSPECTION,
+     enum: [INSPECTION, VERIFICATION, DISPOSAL, ALERT_HANDLE]}
+  - {name: status, type: string, required: true, default: PENDING,
+     enum: [PENDING, IN_PROGRESS, DONE, OVERDUE], description: 任务状态}
+  - {name: assignee_id, type: string, required: false}
+  - {name: source_order_code, type: string, required: false,
+     description: 来源布控指令编号（引用 otp_control_order.order_code）}
+  - {name: verification_result, type: string, required: false,
+     enum: [HIT, MISS], description: 核查结论}
+  - {name: verified_by, type: string, required: false}
+  - {name: verified_at, type: datetime, required: false}
+  - {name: conclusion, type: string, required: false}
+  - {name: evidence_refs, type: string, required: false,
+     collection: list, description: 证据引用列表（Evidence 服务持有实体，本域只存引用）}
+  - {name: alert_ref, type: string, required: false,
+     description: 外部预警引用，指向 RISK 的 dmip_alert_event}
+lifecycle:
+  stateField: status
+  initial: PENDING
+  transitions:
+    - {from: PENDING,    to: IN_PROGRESS, action: assignInspectionTask}
+    - {from: IN_PROGRESS, to: DONE,      action: submitInspectionResult}
+    - {from: PENDING,    to: DONE,      action: submitInspectionResult}
+  externalStates: [OVERDUE]
+  note: >
+    OVERDUE 由超时扫描置入，不经 Action 触发（源文档 §9.3 边界纪律：
+    EventHub 不查询业务库判断任务超时，task.overdue 由任务 Owner 计算事实后发布），
+    故不参与可达性判定，但仍须在 status 枚举内。

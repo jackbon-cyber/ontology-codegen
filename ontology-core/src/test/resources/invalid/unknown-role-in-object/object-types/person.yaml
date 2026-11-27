@@ -1,0 +1,6 @@
+id: otp_person
+name: person
+domain: port-border-inspection
+identityKeys: [person_id]
+properties:
+  - {name: person_id, type: string, required: true}

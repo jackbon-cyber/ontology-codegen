@@ -1,0 +1,2 @@
+shared:
+  - {name: tenant_id, type: integer, required: true}

@@ -1,0 +1,91 @@
+# 关系定义 —— 阶段 1 闭环使用的 7 条
+#
+# inverse 只在 MDM 白名单中确实存在反向 link 时才声明：
+#   MATCHES_VESSEL ↔ HAS_ORDER
+#   GENERATES_TASK ↔ DERIVED_FROM_ORDER
+# 白名单里没有反向关系的，inverse 留空 —— 不得自造。
+#
+# description 是给人与智能体看的语义说明 —— 方向与基数回答得了「怎么连」，
+# 回答不了「这条边在业务上意味着什么」。语义目录会把它讲给智能体听。
+
+links:
+  - id: BELONGS_TO_WARD
+    name: 属于辖区
+    description: >
+      布控指令由哪个边检辖区负责承办。辖区是数据可见范围的默认过滤维度 ——
+      智能体在「查本辖区」这类意图下以此关系收敛范围。
+    source: otp_control_order
+    target: otp_ward
+    cardinality: many_to_one
+    # MDM 白名单未收录 ward→control_order 的反向关系，故 inverse 留空
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [commander]}
+
+  - id: MATCHES_VESSEL
+    name: 命中船舶
+    description: >
+      这条布控指令命中的是哪条船 —— 布控与船舶的关联边。
+      布控命中判定（hitControlRule）正是沿这条边做 vessel_id 关联。
+    source: otp_control_order
+    target: otp_vessel
+    cardinality: many_to_one
+    inverse: HAS_ORDER
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [system]}
+
+  - id: GENERATES_TASK
+    name: 生成任务
+    description: >
+      布控指令派生出哪些查验任务 —— 从「要布控」到「去查验」的执行链。
+      一次布控可能派生多条任务（复查、专项核查）。
+    source: otp_control_order
+    target: otp_inspection_task
+    cardinality: one_to_many
+    inverse: DERIVED_FROM_ORDER
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [system]}
+
+  - id: DERIVED_FROM_ORDER
+    name: 源自指令
+    description: >
+      这条查验任务是由哪条布控指令派生的 —— 执行链的回溯方向。
+      顺着这条边可以回答「这次查验是哪条布控指令引发的」。
+    source: otp_inspection_task
+    target: otp_control_order
+    cardinality: many_to_one
+    inverse: GENERATES_TASK
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [system]}
+
+  - id: ASSIGNED_TO
+    name: 指派给
+    description: >
+      查验任务指派给了谁 —— 任务与核查员的责任边。
+      指派关系决定了「谁有权提交这条任务的核查结论」。
+    source: otp_inspection_task
+    target: otp_person
+    cardinality: many_to_one
+    # MDM 未收录 person→task 反向关系，inverse 留空
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [commander]}
+
+  - id: AT_BERTH
+    name: 停泊于
+    description: >
+      船舶当前停泊在哪个码头/泊位 —— 空间定位关系。
+      布控命中判定的「关联—窗口—均值」流水线以停泊时长为观测量。
+    source: otp_vessel
+    target: otp_terminal
+    cardinality: many_to_one
+    # MDM 未收录 terminal→vessel 反向关系，inverse 留空
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [system]}
+
+  # 第 7 条：HAS_ORDER 在 MDM 白名单中存在（源文档 §9.2 otp_vessel 行），
+  # 但原 6 条列表漏了它，导致 MATCHES_VESSEL.inverse 悬空 —— 按 Validator 规则
+  # 「inverse 必须指向已声明的 link」会被判为错误。补声明不引入新契约，
+  # 只是把既有白名单契约用起来。
+  - id: HAS_ORDER
+    name: 持有布控指令
+    description: >
+      这条船当前持有哪条布控指令 —— 从船舶出发回溯布控上下文。
+      与 MATCHES_VESSEL 是同一条边的两个方向。
+    source: otp_vessel
+    target: otp_control_order
+    cardinality: many_to_one
+    inverse: MATCHES_VESSEL
+    permissions: {read: [duty_officer, inspector, commander, admin], write: [system]}

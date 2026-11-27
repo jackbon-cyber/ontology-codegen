@@ -1,0 +1,18 @@
+id: otp-border-inspection
+version: 1.0.0
+domain: 港口边检
+owner: BORDER
+
+properties:
+  - shared.yaml
+
+objectTypes:
+  - control-order.yaml
+
+linkTypes: []
+
+actionTypes: []
+
+functions: []
+
+roles: roles.yaml

@@ -1,0 +1,9 @@
+actions:
+  - id: openTask
+    name: open task
+    target: otp_vessel
+    targetKey: vessel_id
+    riskLevel: R1
+    authorization:
+      allow: [admin]
+      deny: []

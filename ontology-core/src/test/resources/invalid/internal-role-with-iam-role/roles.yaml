@@ -1,0 +1,10 @@
+roles:
+  - id: admin
+    name: administrator
+    iamRole: admin
+    permissions: ["*"]
+  - id: system
+    name: system agent
+    internal: true
+    iamRole: admin
+    permissions: ["*"]

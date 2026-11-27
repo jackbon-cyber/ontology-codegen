@@ -1,0 +1,10 @@
+roles:
+  - id: admin
+    name: administrator
+    iamRole: admin
+    permissions: ["*"]
+  # inspector 被声明为可直写 otp_vessel，却没有 write:otp_vessel 权限。
+  - id: inspector
+    name: inspector
+    iamRole: inspector
+    permissions: [read:*]

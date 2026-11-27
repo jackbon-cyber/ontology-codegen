@@ -1,0 +1,36 @@
+id: startDisposalTask
+name: 启动处置任务
+target: otp_disposal_task
+targetKey: task_code
+riskLevel: R1
+summary: >
+  处置人员接手任务，处置任务进入处置中。
+request:
+  properties:
+    - {name: task_code, type: string, required: true, description: 处置任务编号}
+    - {name: assignee_id, type: string, required: true,
+       description: 处置人（otp_person 标识）}
+authorization:
+  allow: [commander]
+  deny: []
+  requireApproval: false
+effects:
+  update:
+    object: otp_disposal_task
+    set:
+      status: {const: IN_PROGRESS}
+      assignee_id: {from: request.assignee_id}
+  create: []
+  links: []
+outcome:
+  field: request.task_code
+  outcomes:
+    - when: {exists: true}
+      then:
+        pendingActions: []
+        requiredApproval: []
+        events:
+          - {type: otp.task.changed,
+             payload: {taskId: {from: request.task_code}, status: {const: IN_PROGRESS}}}
+audit:
+  logFields: [task_code, assignee_id]

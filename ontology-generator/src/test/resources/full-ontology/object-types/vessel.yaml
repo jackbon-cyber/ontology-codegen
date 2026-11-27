@@ -1,0 +1,6 @@
+id: otp_vessel
+name: 船舶
+domain: 港口边检
+identityKeys: [vessel_id]
+properties:
+  - {name: vessel_id, type: string, required: true}

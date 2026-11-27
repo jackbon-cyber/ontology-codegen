@@ -1,0 +1,5 @@
+actions:
+  - id: createInspectionTask
+    name: 创建查验任务
+    target: otp_inspection_task
+    summary: 缺少 riskLevel —— R3 审批闸门不允许被静默丢失

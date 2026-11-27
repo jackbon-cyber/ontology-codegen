@@ -1,0 +1,15 @@
+id: otp-border-inspection
+version: 1.0.0
+domain: 港口边检
+
+properties: []
+
+objectTypes: []
+
+linkTypes: []
+
+# actionTypes 键缺省，且 action-types/ 目录不存在 —— 必须报错而不是静默返回 0 个 Action
+
+functions: []
+
+roles: roles.yaml

@@ -1,0 +1,14 @@
+id: otp_terminal
+name: 码头/泊位
+domain: 港口边检
+identityKeys: [terminal_code]
+description: >
+  码头与泊位。船舶停泊关系的载体。
+# 主数据：码头泊位由系统配置，直写仅留给 admin。
+permissions:
+  read: [duty_officer, inspector, commander, admin]
+  write: [admin]
+properties:
+  - {name: terminal_code, type: string, required: true, description: 码头/泊位代码}
+  - {name: name, type: string, required: true, description: 泊位名称}
+  - {name: berth_count, type: integer, required: false, description: 泊位数}

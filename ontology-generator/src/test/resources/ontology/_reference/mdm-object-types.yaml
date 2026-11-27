@@ -1,0 +1,24 @@
+objectTypes:
+  - id: otp_vessel
+    name: 船舶
+    domain: 港口边检
+    identityKeys: [vessel_id]
+    relationWhitelist: []
+  - id: otp_control_order
+    name: 布控指令
+    domain: 港口边检
+    identityKeys: [order_code, vessel_id]
+    relationWhitelist:
+      - {link: BELONGS_TO_WARD, target: otp_ward}
+  - id: otp_ward
+    name: 辖区
+    domain: 港口边检
+    identityKeys: [ward_code]
+    relationWhitelist: []
+  - id: otp_inspection_task
+    name: 查验任务
+    domain: 港口边检
+    identityKeys: [task_code]
+    relationWhitelist: []
+
+domainProduct: BORDER

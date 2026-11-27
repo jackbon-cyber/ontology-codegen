@@ -1,0 +1,19 @@
+iamRoles:
+  - id: inspector
+    name: 核查员
+    description: 查验任务执行
+  - id: commander
+    name: 指挥员
+    description: 布控指令处置
+  - id: auditor
+    name: 审批员
+    description: 不可逆动作的人工审批
+
+internalIdentities:
+  - id: system
+    description: 研判模型执行身份
+
+scopeNaming: 按 otp_ward 过滤
+dataScopeDefault: otp_ward
+
+domainProduct: BORDER

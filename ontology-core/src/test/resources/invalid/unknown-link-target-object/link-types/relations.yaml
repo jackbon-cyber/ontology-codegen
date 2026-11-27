@@ -1,0 +1,6 @@
+links:
+  - id: OWNS_VESSEL
+    name: owns vessel
+    source: otp_person
+    target: otp_ghost
+    cardinality: many_to_one

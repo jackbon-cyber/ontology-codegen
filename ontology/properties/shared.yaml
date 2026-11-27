@@ -1,0 +1,21 @@
+# 共享属性 —— 所有 Object Type 自动继承
+#
+# Palantir shared property 概念：一处定义、全域继承。
+# 框架自动生成 id（ULID）与 object_version（乐观锁），两者不在此处声明。
+#
+# 必填的共享属性必须有值来源 —— 要么这里声明 default，要么生成器在 @PrePersist 里兜底。
+# 「有 default」优先于「生成器兜底」，因为 default 是领域知识，兜底只是技术底线。
+
+shared:
+  - {name: tenant_id, type: string, required: true, default: default,
+     description: 租户标识（阶段 1 种子固定为 default）}
+  - {name: source_system, type: string, required: true, default: BORDER,
+     description: 来源系统，用于实体匹配与溯源；本域生成的对象来源即 BORDER}
+  - {name: source_record_id, type: string, required: true,
+     description: 来源记录主键；本域新建对象没有外部来源，生成器在 @PrePersist 里以自身 id 兜底}
+  - {name: valid_from, type: datetime, required: true, auto: now}
+  - {name: valid_to, type: datetime, required: false}
+  - {name: object_version, type: integer, required: true, default: 1,
+     description: 乐观锁版本}
+  - {name: created_at, type: datetime, required: true, auto: now}
+  - {name: updated_at, type: datetime, required: true, auto: now}

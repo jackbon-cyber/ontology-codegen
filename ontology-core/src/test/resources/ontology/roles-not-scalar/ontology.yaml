@@ -1,0 +1,17 @@
+id: otp-border-inspection
+version: 1.0.0
+domain: 港口边检
+
+properties: []
+
+objectTypes: []
+
+linkTypes: []
+
+actionTypes: []
+
+functions: []
+
+# roles 必须是标量文件名；写成列表会让声明的内容被静默丢弃
+roles:
+  - roles.yaml

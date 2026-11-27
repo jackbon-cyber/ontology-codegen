@@ -1,0 +1,15 @@
+actions:
+  - id: createInspectionTask
+    name: 创建查验任务
+    target: otp_inspection_task
+    riskLevel: R2
+    effects:
+      update:
+        object: otp_inspection_task
+        set:
+          sla:
+            from: fn.computeSla
+            params:
+              taskState:
+                from: target.status
+                oops: 1

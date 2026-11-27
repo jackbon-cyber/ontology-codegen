@@ -1,0 +1,9 @@
+id: otp_inspection_task
+name: 查验任务
+domain: 港口边检
+identityKeys: [task_code]
+permissions:
+  read: [duty_officer, inspector, commander, admin]
+  write: [duty_officer, inspector]
+properties:
+  - {name: task_code, type: string, required: true}

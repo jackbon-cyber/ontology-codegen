@@ -1,0 +1,6 @@
+links:
+  - id: AT_BERTH
+    name: 停泊于
+    source: otp_vessel
+    target: otp_terminal
+    cardinality: many_to_one

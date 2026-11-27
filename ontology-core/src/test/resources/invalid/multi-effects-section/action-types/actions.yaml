@@ -1,0 +1,27 @@
+actions:
+  - id: touchVessel
+    name: touch vessel
+    target: otp_vessel
+    riskLevel: R1
+    effects:
+      update:
+        object: otp_vessel
+        set:
+          bogus_property: {const: OK}
+      create:
+        - object: otp_person
+          set:
+            other_bogus: {const: OK}
+        - object: otp_ghost
+          set:
+            person_id: {const: X}
+      links:
+        - {link: NO_SUCH_LINK, target: {from: request.x}}
+  - id: openTask
+    name: open task
+    target: otp_vessel
+    targetKey: vessel_id
+    riskLevel: R1
+    authorization:
+      allow: [admin]
+      deny: []

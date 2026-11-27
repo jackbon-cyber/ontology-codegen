@@ -1,0 +1,26 @@
+actions:
+  - id: submitResult
+    name: 提交结论
+    target: otp_inspection_task
+    riskLevel: R1
+    request:
+      properties:
+        - {name: result, type: string, required: true, enum: [HIT, MISS]}
+    authorization:
+      allow: [duty_officer]
+      deny: []
+    outcome:
+      field: request.result
+      outcomes:
+        - when: {equals: HIT}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events:
+              - type: otp.workflow.changed
+                payload: {result: {from: request.result}}
+        - when: {equals: MISS}
+          then:
+            pendingActions: []
+            requiredApproval: []
+            events: []

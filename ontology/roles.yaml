@@ -1,0 +1,52 @@
+# 角色定义
+#
+# 角色码全部对齐 IAM 四角色 duty_officer / inspector / commander / admin。
+# system 是内部系统身份（研判模型），不映射 IAM，用 internal: true 标注。
+#
+# 权限前缀三类：
+#   execute:<actionId> —— 执行某个 Action 的资格
+#   approve:<actionId> —— 审批某个 R3 Action 的资格
+#   write:<objectType> —— 直写某个对象类型的资格（CRUD 端点，不经 Action）
+#
+# write 与 execute 是<b>两套独立</b>的通道，不可互相推导：
+#   execute:submitInspectionResult 意味着「可以提交查验结论」，
+#   不意味着「可以 PUT 任意查验任务字段」—— 那会绕开 Action 的规则校验与事件发布。
+
+roles:
+  - id: admin
+    name: 管理员
+    iamRole: admin
+    permissions: ["*"]
+
+  - id: duty_officer
+    name: 值班员
+    iamRole: duty_officer
+    permissions: [read:*, execute:createInspectionTask, execute:assignInspectionTask,
+                   write:otp_inspection_task]
+
+  - id: inspector
+    name: 核查员
+    iamRole: inspector
+    permissions: [read:*, execute:assignInspectionTask, execute:submitInspectionResult,
+                   execute:createDisposalTask,
+                   write:otp_inspection_task]
+
+  # commander 的权限清单必须与各动作的 authorization.allow 对齐：
+  # allow 里出现的角色必须在这里持有对应的 execute:<动作id>。
+  # 审批权（approve:）单独声明 —— R3 动作的审批人与执行人是同一角色，
+  # 但审计里分列两字段，不因同角色而合并。
+  - id: commander
+    name: 指挥员
+    iamRole: commander
+    permissions: [read:*, execute:closeControlOrder, execute:markOrderDisposed,
+                   execute:suspendControlOrder, execute:createDisposalTask,
+                   execute:startDisposalTask, execute:completeDisposalTask,
+                   execute:closeDisposalTask,
+                   approve:closeControlOrder, approve:markOrderDisposed,
+                   approve:suspendControlOrder,
+                   write:otp_disposal_task]
+
+  - id: system
+    name: 系统代理
+    internal: true
+    permissions: [read:*, execute:createInspectionTask, write:otp_inspection_task]

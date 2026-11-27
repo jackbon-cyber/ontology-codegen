@@ -1,0 +1,6 @@
+id: otp_foo
+name: 未登记对象
+domain: 港口边检
+identityKeys: [foo_id]
+properties:
+  - {name: foo_id, type: string, required: true}

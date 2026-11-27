@@ -1,0 +1,17 @@
+actions:
+  - id: openTask
+    name: open task
+    target: otp_vessel
+    targetKey: vessel_id
+    riskLevel: R3
+    authorization:
+      allow: [duty_officer]
+      deny: []
+      requireApproval: true
+    effects:
+      update:
+        object: otp_vessel
+        set:
+          status: {const: CLOSED}
+      create: []
+      links: []

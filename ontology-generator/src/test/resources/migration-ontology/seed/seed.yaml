@@ -1,0 +1,17 @@
+tenant: default
+
+objects:
+  otp_terminal:
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FAV, terminal_code: T01, terminal_name: 港区一号泊位}
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FAW, terminal_code: T02, terminal_name: 港区二号泊位}
+  otp_vessel:
+    - id: 01ARZ3NDEKTSV4RRFFQ69G5FB0
+      vessel_id: "413567890"
+      vessel_name: OCEAN MERCHANT
+      at_berth: T01
+    - id: 01ARZ3NDEKTSV4RRFFQ69G5FB1
+      vessel_id: "412345678"
+      vessel_name: SEA PIONEER
+      at_berth: T02
+  otp_inspection_task:
+    - {id: 01ARZ3NDEKTSV4RRFFQ69G5FB2, task_code: TASK-001}

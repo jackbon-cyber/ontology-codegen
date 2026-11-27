@@ -1,0 +1,17 @@
+id: otp-border-inspection
+version: 1.0.0
+domain: 港口边检
+
+properties:
+  - a.yaml
+  - b.yaml
+
+objectTypes: []
+
+linkTypes: []
+
+actionTypes: []
+
+functions: []
+
+roles: roles.yaml

@@ -1,0 +1,16 @@
+links:
+  - id: AT_BERTH
+    name: 停靠泊位
+    source: otp_vessel
+    target: otp_terminal
+    cardinality: many_to_one
+  - id: HAS_ORDER
+    name: 关联指令
+    source: otp_vessel
+    target: otp_control_order
+    cardinality: many_to_one
+  - id: MOORED_AT
+    name: 锚泊锚地
+    source: otp_vessel
+    target: otp_anchor
+    cardinality: many_to_one

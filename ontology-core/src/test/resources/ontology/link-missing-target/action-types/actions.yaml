@@ -1,0 +1,12 @@
+actions:
+  - id: createInspectionTask
+    name: 创建查验任务
+    target: otp_inspection_task
+    riskLevel: R2
+    effects:
+      create:
+        - object: otp_inspection_task
+          set:
+            task_code: {const: TASK-GENERATED}
+          links:
+            - {link: DERIVED_FROM_ORDER}

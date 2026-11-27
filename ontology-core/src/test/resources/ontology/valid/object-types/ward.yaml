@@ -1,0 +1,7 @@
+id: otp_ward
+name: 辖区
+domain: 港口边检
+identityKeys: [ward_code]
+properties:
+  - {name: ward_code, type: string, required: true}
+  - {name: name, type: string, required: true}

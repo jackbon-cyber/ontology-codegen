@@ -1,0 +1,5 @@
+roles:
+  - id: inspector
+    name: 核查员
+    iamRole: inspector
+    permissions: ["read:*", "write:otp_inspection_task"]
