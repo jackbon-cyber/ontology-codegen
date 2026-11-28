@@ -45,10 +45,14 @@
     <exec-maven-plugin.version>3.1.0</exec-maven-plugin.version>
     <!--
       npm 可执行文件。
-      用属性而不是写死 "npm"：Windows 上装完 Node 之后 PATH 里常只有 npm.cmd，
-      exec-maven-plugin 在非交互 shell 里解析不到 .cmd 后缀的包装脚本。
+
+      Windows 上装完 Node 之后 PATH 里常只有 npm.cmd —— exec-maven-plugin
+      在非交互 shell 里解析不到 .cmd 后缀的包装脚本，所以 Windows 必须写 npm.cmd。
+      但 Linux（CI）上根本没有 npm.cmd 这个文件，写死会让构建在 CI 上必然失败。
+
+      因此按操作系统 profile 分别设定，而不是猜。
     -->
-    <npm.executable>npm.cmd</npm.executable>
+    <npm.executable>npm</npm.executable>
   </properties>
 
   <dependencyManagement>
@@ -170,4 +174,23 @@
       </plugins>
     </pluginManagement>
   </build>
+
+  <profiles>
+    <!--
+      Windows：npm 在 PATH 里通常以 npm.cmd 形式存在。
+      这个 profile 放在 <build> 之后 —— Maven 的 POM XSD 要求 profiles 出现在
+      dependencyManagement / build 之后，插在前面会导致 POM 解析失败。
+    -->
+    <profile>
+      <id>windows-npm</id>
+      <activation>
+        <os>
+          <family>windows</family>
+        </os>
+      </activation>
+      <properties>
+        <npm.executable>npm.cmd</npm.executable>
+      </properties>
+    </profile>
+  </profiles>
 </project>
