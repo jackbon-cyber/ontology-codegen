@@ -276,9 +276,17 @@ class PackagedJarStartupIT {
     }
   }
 
-  /** 当前 JVM 用的 java 可执行文件。 */
+  /**
+   * 当前 JVM 用的 java 可执行文件。
+   *
+   * <p>不写死 {@code java.exe} —— Windows 上带 {@code .exe} 后缀，Linux 上没有。
+   * CI 跑在 ubuntu 上，写死 {@code .exe} 会让这个用例在 CI 上必然失败。
+   */
   private static String javaBinary() {
-    return Path.of(System.getProperty("java.home"), "bin", "java.exe").toString();
+    Path javaHome = Path.of(System.getProperty("java.home"));
+    Path windows = javaHome.resolve("bin").resolve("java.exe");
+    return Files.exists(windows) ? windows.toString()
+                                 : javaHome.resolve("bin").resolve("java").toString();
   }
 
   /** 子进程的日志文件。 */

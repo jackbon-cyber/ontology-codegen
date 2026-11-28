@@ -41,6 +41,8 @@ jobs:
         working-directory: frontend
         run: npm ci --no-audit --no-fund
 
+      # 用 verify 而非 install —— verify 会跑到 failsafe 的 integration-test 阶段，
+      # PackagedJarStartupIT（启动真实 jar）才有意义。
       - name: Build and test
         run: mvn -B clean verify
 
@@ -67,10 +69,21 @@ jobs:
 
       # 本体是事实源 —— 它必须自己站得住。
       # 这一步与 Java 代码无关：即使生成器坏了，本体的合法性也应当独立成立。
+      #
+      # classpath 用冒号分隔（Linux 语义），且依赖 jar 由 maven 自行解析 ——
+      # 手工写死版本号与本地仓库路径，换个 picocli 版本就会静默失效。
+      - name: Resolve CLI classpath
+        run: |
+          mvn -B -q -pl ontology-cli -am install -DskipTests
+          mvn -B -q -pl ontology-cli dependency:build-classpath \
+              -Dmdep.outputFile=target/cli-classpath.txt \
+              -Dmdep.includeScope=runtime
+          echo "resolved"
+
       - name: Validate ontology
-        run: mvn -B -q -pl ontology-cli -am install -DskipTests && \
-             java -cp "ontology-cli/target/classes;ontology-core/target/classes;ontology-generator/target/classes:$HOME/.m2/repository/info/picocli/picocli/4.7.7/picocli-4.7.7.jar:$HOME/.m2/repository/org/yaml/snakeyaml/2.3/snakeyaml-2.3.jar" \
-             com.example.border.ontology.cli.OntologyCli validate -d ontology
+        run: |
+          CP="ontology-cli/target/classes:$(cat ontology-cli/target/cli-classpath.txt)"
+          java -cp "$CP" com.example.border.ontology.cli.OntologyCli validate -d ontology
 
   secret-scan:
     name: Secret scan
@@ -87,7 +100,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          PATTERN='(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)'
+          PATTERN='(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)'
           if git log -p --all | grep -nE "$PATTERN"; then
             echo "::error::检测到疑似密钥，请撤销并轮换该凭据"
             exit 1
